@@ -1,5 +1,7 @@
 <div align="center">
 
+![Portada Dashboard RRHH 360° & Tooltips Dinámicos](assets/portada_dashboard_rrhh_360.jpg)
+
 # 📊 TALENTO & GESTIÓN 360° — MANUAL COMPLETO DE INTELIGENCIA DE NEGOCIOS (BI)
 ### Plataforma Analítica End-to-End de RRHH, Desempeño 9-Box, Nómina, Retención K-Means, Incidencias MT y Horarios & Ponches (2020–2026)
 
