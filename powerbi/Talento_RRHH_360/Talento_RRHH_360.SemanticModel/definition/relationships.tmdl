@@ -1,0 +1,68 @@
+relationship Rel_Tiempo_Nomina
+	fromColumn: Fact_Nomina_Asistencia.FechaKey
+	toColumn: Dim_Tiempo.FechaKey
+
+relationship Rel_Tiempo_Evaluaciones
+	fromColumn: Fact_Evaluaciones_KMeans.FechaKey
+	toColumn: Dim_Tiempo.FechaKey
+
+relationship Rel_Empleados_Nomina
+	fromColumn: Fact_Nomina_Asistencia.EmpleadoSK
+	toColumn: Dim_Empleados.EmpleadoSK
+
+relationship Rel_Empleados_Evaluaciones
+	fromColumn: Fact_Evaluaciones_KMeans.EmpleadoSK
+	toColumn: Dim_Empleados.EmpleadoSK
+
+relationship Rel_Empleados_Historial
+	fromColumn: Fact_Historial_Empleado.EmpleadoSK
+	toColumn: Dim_Empleados.EmpleadoSK
+
+relationship Rel_Departamentos_Empleados
+	fromColumn: Dim_Empleados.DepartamentoID
+	toColumn: Dim_Departamentos.DepartamentoID
+
+relationship Rel_Sucursales_Empleados
+	fromColumn: Dim_Empleados.SucursalID
+	toColumn: Dim_Sucursales.SucursalID
+
+relationship Rel_Cargos_Empleados
+	fromColumn: Dim_Empleados.CargoID
+	toColumn: Dim_Cargos.CargoID
+
+relationship c6c1fdd6-e996-494a-964e-135794a193c4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Empleados.FechaNacimiento
+	toColumn: LocalDateTable_b7e4a6a7-7e23-494a-b016-778276b2d37f.Date
+
+relationship 984e2b9a-4d70-4c8b-a6c1-bc27df8f39d3
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Empleados.FechaIngreso
+	toColumn: LocalDateTable_7ad09f2e-12eb-49b7-abb8-65b7a7c548b1.Date
+
+relationship e59afe2e-91d4-47bb-a670-5f9e8b8869e4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dim_Empleados.FechaBaja
+	toColumn: LocalDateTable_8c286532-da37-43ff-8c26-d98210728563.Date
+
+relationship d70f55e3-1546-4325-8262-9781171a8ca4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Fact_Historial_Empleado.FechaEvento
+	toColumn: LocalDateTable_88571b6a-62c2-43ef-bd75-5b718fe9085d.Date
+
+relationship Rel_Tiempo_Incidencias
+	fromColumn: Fact_Incidencias_Laborales.FechaKey
+	toColumn: Dim_Tiempo.FechaKey
+
+relationship Rel_Empleados_Incidencias
+	fromColumn: Fact_Incidencias_Laborales.EmpleadoSK
+	toColumn: Dim_Empleados.EmpleadoSK
+
+relationship Rel_Tiempo_Asistencia
+	fromColumn: Fact_Asistencia_Horarios.FechaKey
+	toColumn: Dim_Tiempo.FechaKey
+
+relationship Rel_Empleados_Asistencia
+	fromColumn: Fact_Asistencia_Horarios.EmpleadoSK
+	toColumn: Dim_Empleados.EmpleadoSK
+

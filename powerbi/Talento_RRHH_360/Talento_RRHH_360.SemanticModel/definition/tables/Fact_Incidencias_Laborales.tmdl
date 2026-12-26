@@ -1,0 +1,88 @@
+table Fact_Incidencias_Laborales
+	lineageTag: 79ea7700-9bea-4a18-b7ee-aada78b547b1
+
+	column IncidenciaSK
+		dataType: int64
+		isKey
+		lineageTag: 19da40e7-52ac-4844-a65b-b98f42f01a7d
+		summarizeBy: none
+		sourceColumn: IncidenciaSK
+
+	column FechaKey
+		dataType: int64
+		lineageTag: 97768b21-4e21-46d9-861e-a0cedba0f1c2
+		summarizeBy: none
+		sourceColumn: FechaKey
+
+	column EmpleadoSK
+		dataType: int64
+		lineageTag: 57532a44-35d4-4b10-abcd-f4706fcd8a01
+		summarizeBy: none
+		sourceColumn: EmpleadoSK
+
+	column DepartamentoID
+		dataType: int64
+		lineageTag: 84132e1f-c4ca-48d9-8d81-969efe5489ab
+		summarizeBy: none
+		sourceColumn: DepartamentoID
+
+	column SucursalID
+		dataType: int64
+		lineageTag: d422eaae-2dd8-41b7-9807-41d094114bd5
+		summarizeBy: none
+		sourceColumn: SucursalID
+
+	column CategoriaIncidencia
+		dataType: string
+		lineageTag: da734b78-cab5-4e0a-8067-76f200dee9b2
+		summarizeBy: none
+		sourceColumn: CategoriaIncidencia
+
+	column TipoIncidencia
+		dataType: string
+		lineageTag: e41c6a78-2654-42d0-884b-aab320c81106
+		summarizeBy: none
+		sourceColumn: TipoIncidencia
+
+	column Severidad
+		dataType: string
+		lineageTag: fbefe373-d743-4f17-9a81-b1ed92da8143
+		summarizeBy: none
+		sourceColumn: Severidad
+
+	column DiasAfectados
+		dataType: int64
+		lineageTag: 2533cb7c-3656-4247-b043-ef0c511360da
+		summarizeBy: sum
+		sourceColumn: DiasAfectados
+
+	column CostoEstimadoRD
+		dataType: double
+		formatString: #,##0
+		lineageTag: 0aa47586-6f69-47a6-86f0-c87c74875147
+		summarizeBy: sum
+		sourceColumn: CostoEstimadoRD
+
+	column EstatusCaso
+		dataType: string
+		lineageTag: 5ede9153-6d2c-4c14-952a-e56af30c3052
+		summarizeBy: none
+		sourceColumn: EstatusCaso
+
+	column Descripcion
+		dataType: string
+		lineageTag: 9d6c2968-a856-45f0-8236-6155761b615d
+		summarizeBy: none
+		sourceColumn: Descripcion
+
+	partition Fact_Incidencias_Laborales = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(OrigenExcel), null, true),
+				    Hoja = Origen{[Item="Fact_Incidencias_Laborales",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados,{{"IncidenciaSK", Int64.Type}, {"FechaKey", Int64.Type}, {"EmpleadoSK", Int64.Type}, {"DepartamentoID", Int64.Type}, {"SucursalID", Int64.Type}, {"CategoriaIncidencia", type text}, {"TipoIncidencia", type text}, {"Severidad", type text}, {"DiasAfectados", Int64.Type}, {"CostoEstimadoRD", type number}, {"EstatusCaso", type text}, {"Descripcion", type text}})
+				in
+				    Tipos
+

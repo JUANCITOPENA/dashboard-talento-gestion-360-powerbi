@@ -1,0 +1,138 @@
+# ==============================================================================
+# WORKFLOW CI/CD: Validación y Despliegue Automatizado Power BI (.pbip / TMDL)
+# Destino: Power BI Service / Microsoft Fabric mediante REST APIs y Service Principal
+# ==============================================================================
+name: CI-CD Power BI Talento RRHH 360
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+    paths:
+      - 'powerbi/**'
+      - 'sql/**'
+      - '.github/workflows/ci-cd-powerbi.yml'
+  pull_request:
+    branches:
+      - dev
+      - main
+    paths:
+      - 'powerbi/**'
+      - 'sql/**'
+
+env:
+  PBIP_FOLDER: 'powerbi/Talento_RRHH_360'
+  WORKSPACE_DEV: 'RRHH-Analitica-DEV'
+  WORKSPACE_PROD: 'RRHH-Analitica-PROD'
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # JOB 1: VALIDACIÓN DE ESTRUCTURA .PBIP, SINTAXIS TMDL Y METADATOS
+  # ----------------------------------------------------------------------------
+  validate-pbip-tmdl:
+    name: Validar Proyecto PBIP y Modelo Semántico TMDL
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar archivos esenciales del proyecto .pbip
+        run: |
+          echo "Verificando estructura del proyecto Power BI..."
+          test -f "${{ env.PBIP_FOLDER }}/Talento_RRHH_360.pbip" || (echo "ERROR: Falta archivo .pbip" && exit 1)
+          test -d "${{ env.PBIP_FOLDER }}/Talento_RRHH_360.SemanticModel/definition" || (echo "ERROR: Falta carpeta definition TMDL" && exit 1)
+          test -d "${{ env.PBIP_FOLDER }}/Talento_RRHH_360.Report" || (echo "ERROR: Falta carpeta .Report" && exit 1)
+          echo "Estructura .pbip / TMDL verificada correctamente."
+
+      - name: Validar integridad de archivos .tmdl y JSON
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Ejecutar auditoría de reglas de modelado (BPA básico)
+        run: |
+          python - << 'EOF'
+          import os, json, glob
+
+          base = os.environ["PBIP_FOLDER"]
+          # 1. Validar sintaxis JSON en Report
+          for jf in glob.glob(f"{base}/**/*.json", recursive=True):
+              with open(jf, "r", encoding="utf-8-sig") as f:
+                  json.load(f)
+          print("Todos los archivos JSON del reporte son válidos.")
+
+          # 2. Verificar que existan tablas clave en TMDL
+          tables_dir = f"{base}/Talento_RRHH_360.SemanticModel/definition/tables"
+          required_tables = ["Dim_Empleados.tmdl", "Dim_Tiempo.tmdl", "Fact_Nomina_Asistencia.tmdl", "Fact_Evaluaciones_KMeans.tmdl"]
+          for rt in required_tables:
+              path = os.path.join(tables_dir, rt)
+              assert os.path.exists(path), f"Falta definición TMDL obligatoria: {rt}"
+          print("Tablas estrella TMDL verificadas.")
+          EOF
+
+  # ----------------------------------------------------------------------------
+  # JOB 2: DESPLIEGUE AUTOMATIZADO A POWER BI SERVICE / FABRIC (GIT SYNC API)
+  # ----------------------------------------------------------------------------
+  deploy-fabric-workspace:
+    name: Sincronizar Área de Trabajo en Power BI / Fabric
+    needs: validate-pbip-tmdl
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Determinar entorno destino
+        id: env_vars
+        run: |
+          if [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+            echo "TARGET_WORKSPACE_ID=${{ secrets.FABRIC_WORKSPACE_PROD_ID }}" >> $GITHUB_OUTPUT
+            echo "ENV_NAME=PRODUCCION" >> $GITHUB_OUTPUT
+          else
+            echo "TARGET_WORKSPACE_ID=${{ secrets.FABRIC_WORKSPACE_DEV_ID }}" >> $GITHUB_OUTPUT
+            echo "ENV_NAME=DESARROLLO" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Autenticar con Azure AD (Service Principal) y ejecutar Git Update en Fabric
+        env:
+          TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          WORKSPACE_ID: ${{ steps.env_vars.outputs.TARGET_WORKSPACE_ID }}
+        run: |
+          echo "Obteniendo token OAuth2 de Microsoft Entra ID..."
+          TOKEN=$(curl -s -X POST "https://login.microsoftonline.com/$TENANT_ID/oauth2/v2.0/token"             -H "Content-Type: application/x-www-form-urlencoded"             -d "client_id=$CLIENT_ID&scope=https://analysis.windows.net/powerbi/api/.default&client_secret=$CLIENT_SECRET&grant_type=client_credentials"             | jq -r '.access_token')
+
+          if [ "$TOKEN" == "null" ] || [ -z "$TOKEN" ]; then
+            echo "ERROR: No se pudo autenticar el Service Principal."
+            exit 1
+          fi
+
+          echo "Consultando estado Git del Workspace (${{ steps.env_vars.outputs.ENV_NAME }})..."
+          STATUS_JSON=$(curl -s -X GET "https://api.fabric.microsoft.com/v1/workspaces/$WORKSPACE_ID/git/status"             -H "Authorization: Bearer $TOKEN")
+
+          REMOTE_COMMIT=$(echo "$STATUS_JSON" | jq -r '.remoteCommitHash')
+          WORKSPACE_HEAD=$(echo "$STATUS_JSON" | jq -r '.workspaceHead')
+
+          echo "Workspace Head: $WORKSPACE_HEAD | Remote Commit: $REMOTE_COMMIT"
+
+          if [ "$REMOTE_COMMIT" != "null" ] && [ "$REMOTE_COMMIT" != "$WORKSPACE_HEAD" ]; then
+            echo "Aplicando actualización desde Git hacia Fabric Workspace..."
+            curl -s -X POST "https://api.fabric.microsoft.com/v1/workspaces/$WORKSPACE_ID/git/updateFromGit"               -H "Authorization: Bearer $TOKEN"               -H "Content-Type: application/json"               -d "{
+                \"remoteCommitHash\": \"$REMOTE_COMMIT\",
+                \"workspaceHead\": \"$WORKSPACE_HEAD\",
+                \"conflictResolution\": {
+                  \"conflictResolutionType\": \"Workspace\",
+                  \"conflictResolutionPolicy\": \"PreferRemote\"
+                },
+                \"options\": {
+                  \"allowOverrideItems\": true
+                }
+              }"
+            echo "Sincronización CI/CD completada en ${{ steps.env_vars.outputs.ENV_NAME }}."
+          else
+            echo "El Workspace ya está sincronizado con el último commit."
+          fi

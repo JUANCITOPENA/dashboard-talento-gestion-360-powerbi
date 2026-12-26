@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Talento_RRHH_360"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "63eead48-67df-4ebf-ae97-2b47eb4f1b53"
+  }
+}

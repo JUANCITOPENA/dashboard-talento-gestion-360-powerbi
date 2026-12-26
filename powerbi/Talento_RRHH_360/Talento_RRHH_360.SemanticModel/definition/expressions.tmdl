@@ -1,0 +1,5 @@
+expression OrigenExcel = "C:\\Users\\User\\Desktop\\CARPETA DE TRABAJO DE ANTIGRAVITY CLI-JPV\\DASHBOARD_TALENTO Y GESTION\\data\\DW_Talento_RRHH_2020_2026.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 6ac4e220-60b9-41f1-95dc-29dd44f1c4b8
+
+	annotation PBI_ResultType = Text
+

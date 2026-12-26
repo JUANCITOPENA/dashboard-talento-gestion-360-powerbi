@@ -1,0 +1,61 @@
+table Fact_Historial_Empleado
+	lineageTag: f0350a57-1a38-4e45-b6ff-1f6058eab6e2
+
+	column HistorialSK
+		dataType: int64
+		isKey
+		lineageTag: 480cf46b-3500-4f4e-b6c6-48535c54b657
+		summarizeBy: sum
+		sourceColumn: HistorialSK
+
+		annotation SummarizationSetBy = Automatic
+
+	column EmpleadoSK
+		dataType: int64
+		lineageTag: eeb0fa58-f854-4ec6-b317-1b523ebead57
+		summarizeBy: none
+		sourceColumn: EmpleadoSK
+
+	column FechaEvento
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 34db296c-86ad-4655-b006-444263209802
+		summarizeBy: none
+		sourceColumn: FechaEvento
+
+		variation Variation
+			isDefault
+			relationship: d70f55e3-1546-4325-8262-9781171a8ca4
+			defaultHierarchy: LocalDateTable_88571b6a-62c2-43ef-bd75-5b718fe9085d.'Jerarquía de fechas'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TipoEvento
+		dataType: string
+		lineageTag: d53821f1-ae71-403d-be20-6db3eb7f6693
+		summarizeBy: none
+		sourceColumn: TipoEvento
+
+	column Descripcion
+		dataType: string
+		lineageTag: c0d5d3b4-8467-4cd7-b9f4-c65f23af6d2e
+		summarizeBy: none
+		sourceColumn: Descripcion
+
+	column ImpactoValor
+		dataType: string
+		lineageTag: fe50f5d4-9a1e-4927-be83-be93f5ab77e7
+		summarizeBy: none
+		sourceColumn: ImpactoValor
+
+	partition Fact_Historial_Empleado = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(OrigenExcel), null, true),
+				    Hoja = Origen{[Item="Fact_Historial_Empleado",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados,{{"HistorialSK", Int64.Type}, {"EmpleadoSK", Int64.Type}, {"FechaEvento", type date}, {"TipoEvento", type text}, {"Descripcion", type text}, {"ImpactoValor", type text}})
+				in
+				    Tipos
+

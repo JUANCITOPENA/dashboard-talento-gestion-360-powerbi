@@ -1,0 +1,54 @@
+table Dim_Cargos
+	lineageTag: c5b8622a-951c-46ff-91f5-a6de41d1b303
+
+	column CargoID
+		dataType: int64
+		isKey
+		lineageTag: 38dfd846-f507-4d3d-99ee-9e276b6dcf6c
+		summarizeBy: none
+		sourceColumn: CargoID
+
+	column Cargo
+		dataType: string
+		lineageTag: 6c135b91-28ec-400d-ab04-652f8c262bc6
+		summarizeBy: none
+		sourceColumn: Cargo
+
+	column NivelJerarquico
+		dataType: string
+		lineageTag: bc6f1510-5eac-47aa-9548-2a3f797301f4
+		summarizeBy: none
+		sourceColumn: NivelJerarquico
+		sortByColumn: OrdenNivel
+
+	column OrdenNivel
+		dataType: int64
+		lineageTag: fea4bbfd-0b84-46f8-9266-93220b00cc08
+		summarizeBy: none
+		sourceColumn: OrdenNivel
+
+	column BandaMin
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 9a40f2e6-f34a-4d79-a440-1df9a32187ba
+		summarizeBy: none
+		sourceColumn: BandaMin
+
+	column BandaMax
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 35fa3c6c-926a-4fa6-b929-1780ca86dd3b
+		summarizeBy: none
+		sourceColumn: BandaMax
+
+	partition Dim_Cargos = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(OrigenExcel), null, true),
+				    Hoja = Origen{[Item="Dim_Cargos",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados,{{"CargoID", Int64.Type}, {"Cargo", type text}, {"NivelJerarquico", type text}, {"OrdenNivel", Int64.Type}, {"BandaMin", Int64.Type}, {"BandaMax", Int64.Type}})
+				in
+				    Tipos
+

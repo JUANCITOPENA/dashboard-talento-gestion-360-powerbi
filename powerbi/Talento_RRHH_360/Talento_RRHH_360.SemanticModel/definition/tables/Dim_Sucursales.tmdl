@@ -1,0 +1,51 @@
+table Dim_Sucursales
+	lineageTag: 1a6fc892-643c-47b7-82c0-401748cb9b54
+
+	column SucursalID
+		dataType: int64
+		isKey
+		lineageTag: ab469c9b-e544-44a0-b7ac-ca6b191321f0
+		summarizeBy: none
+		sourceColumn: SucursalID
+
+	column Sucursal
+		dataType: string
+		lineageTag: 23b42020-cd57-443c-81a1-31a6db13947a
+		summarizeBy: none
+		sourceColumn: Sucursal
+
+	column Municipio
+		dataType: string
+		lineageTag: a0954a82-9508-4d23-a747-57847f692b14
+		summarizeBy: none
+		sourceColumn: Municipio
+
+	column Provincia
+		dataType: string
+		lineageTag: 7b1d2396-1ede-4b67-bbeb-c84ffcfc9ed2
+		summarizeBy: none
+		sourceColumn: Provincia
+
+	column Region
+		dataType: string
+		lineageTag: 81cd3224-aa8e-420a-9006-276381a5011f
+		summarizeBy: none
+		sourceColumn: Region
+
+	column DireccionReferencia
+		dataType: string
+		lineageTag: a403ae94-035d-4eb0-88d3-a1168e308cb9
+		summarizeBy: none
+		sourceColumn: DireccionReferencia
+
+	partition Dim_Sucursales = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(OrigenExcel), null, true),
+				    Hoja = Origen{[Item="Dim_Sucursales",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados,{{"SucursalID", Int64.Type}, {"Sucursal", type text}, {"Municipio", type text}, {"Provincia", type text}, {"Region", type text}, {"DireccionReferencia", type text}})
+				in
+				    Tipos
+

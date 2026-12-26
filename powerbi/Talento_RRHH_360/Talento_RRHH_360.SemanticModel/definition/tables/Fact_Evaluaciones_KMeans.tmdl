@@ -1,0 +1,140 @@
+table Fact_Evaluaciones_KMeans
+	lineageTag: 8bccacef-379e-461d-8462-7944c8a2207c
+
+	column EvaluacionSK
+		dataType: int64
+		isKey
+		lineageTag: c9425ce9-693d-48b3-9c7c-2311936582dd
+		summarizeBy: none
+		sourceColumn: EvaluacionSK
+
+	column FechaKey
+		dataType: int64
+		lineageTag: e0808f92-7912-470a-8d17-7ca9982b574c
+		summarizeBy: none
+		sourceColumn: FechaKey
+
+	column Periodo
+		dataType: string
+		lineageTag: b5f660ef-6340-435a-a20e-6b7ebc2050dc
+		summarizeBy: none
+		sourceColumn: Periodo
+
+	column EmpleadoSK
+		dataType: int64
+		lineageTag: 6d981593-b998-4c73-a20d-0675c4a9aee9
+		summarizeBy: none
+		sourceColumn: EmpleadoSK
+
+	column DepartamentoID
+		dataType: int64
+		lineageTag: 0b572834-5782-4a86-b4bd-dde7cef86088
+		summarizeBy: none
+		sourceColumn: DepartamentoID
+
+	column SucursalID
+		dataType: int64
+		lineageTag: 47d83040-fb72-4c5a-a209-3f7154410055
+		summarizeBy: none
+		sourceColumn: SucursalID
+
+	column PuntajeDesempeno
+		dataType: double
+		formatString: 0.00
+		lineageTag: 5f4c5a7a-179a-47d0-982d-446d13129bdf
+		summarizeBy: average
+		sourceColumn: PuntajeDesempeno
+
+	column PuntajePotencial
+		dataType: double
+		formatString: 0.00
+		lineageTag: 04461bb8-d0be-409b-9c82-ef5249170f64
+		summarizeBy: average
+		sourceColumn: PuntajePotencial
+
+	column CumplimientoOKR
+		dataType: double
+		formatString: 0.0
+		lineageTag: 4580bd7b-8fce-4a02-bf3b-e49834cb8192
+		summarizeBy: average
+		sourceColumn: CumplimientoOKR
+
+	column CompLiderazgo
+		dataType: double
+		formatString: 0.00
+		lineageTag: acaa53fb-1042-40de-a7a5-7e592fb2d114
+		summarizeBy: average
+		sourceColumn: CompLiderazgo
+
+	column CompInnovacion
+		dataType: double
+		formatString: 0.00
+		lineageTag: 9f73ee9c-9090-40d9-be03-a7b69155cb06
+		summarizeBy: average
+		sourceColumn: CompInnovacion
+
+	column CompTrabajoEquipo
+		dataType: double
+		formatString: 0.00
+		lineageTag: 873c9825-b22c-4e83-adad-8afbaf86eef0
+		summarizeBy: average
+		sourceColumn: CompTrabajoEquipo
+
+	column CompEjecucion
+		dataType: double
+		formatString: 0.00
+		lineageTag: 5794f2f5-25a7-482a-8545-f20b1e123613
+		summarizeBy: average
+		sourceColumn: CompEjecucion
+
+	column CompComunicacion
+		dataType: double
+		formatString: 0.00
+		lineageTag: ab1f3ebf-8f99-4615-9f33-7f6d7219b66e
+		summarizeBy: average
+		sourceColumn: CompComunicacion
+
+	column IndiceClima
+		dataType: double
+		formatString: 0.0
+		lineageTag: 3a5ecad7-ff02-470a-ab9d-57fb713849c8
+		summarizeBy: average
+		sourceColumn: IndiceClima
+
+	column ScoreENPS
+		dataType: int64
+		lineageTag: e2244d35-5c81-4e87-a9b7-5ce33f684346
+		summarizeBy: average
+		sourceColumn: ScoreENPS
+
+	column CuadranteKMeans
+		dataType: string
+		lineageTag: 826d0308-f05e-4c43-ba9b-8038d2731710
+		summarizeBy: none
+		sourceColumn: CuadranteKMeans
+
+	column BrechaSalarialPct
+		dataType: double
+		formatString: 0.0
+		lineageTag: e59a34a6-7b8f-43c7-93d7-efa65a7008ea
+		summarizeBy: average
+		sourceColumn: BrechaSalarialPct
+
+	column AjusteRetencionSugerido
+		dataType: double
+		formatString: #,##0
+		lineageTag: 87f5860e-d870-46fa-85c5-dc4a531a76e5
+		summarizeBy: sum
+		sourceColumn: AjusteRetencionSugerido
+
+	partition Fact_Evaluaciones_KMeans = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(OrigenExcel), null, true),
+				    Hoja = Origen{[Item="Fact_Evaluaciones_KMeans",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados,{{"EvaluacionSK", Int64.Type}, {"FechaKey", Int64.Type}, {"Periodo", type text}, {"EmpleadoSK", Int64.Type}, {"DepartamentoID", Int64.Type}, {"SucursalID", Int64.Type}, {"PuntajeDesempeno", type number}, {"PuntajePotencial", type number}, {"CumplimientoOKR", type number}, {"CompLiderazgo", type number}, {"CompInnovacion", type number}, {"CompTrabajoEquipo", type number}, {"CompEjecucion", type number}, {"CompComunicacion", type number}, {"IndiceClima", type number}, {"ScoreENPS", Int64.Type}, {"CuadranteKMeans", type text}, {"BrechaSalarialPct", type number}, {"AjusteRetencionSugerido", type number}})
+				in
+				    Tipos
+

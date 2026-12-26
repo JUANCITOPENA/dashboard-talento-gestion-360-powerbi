@@ -1,0 +1,130 @@
+================================================================================
+COLECCIÓN DE MEDIDAS DAX Y TARJETAS HTML CONTENT - DASHBOARD RRHH (6 PÁGINAS)
+Nota: Usa estas medidas como plantilla adaptada a tus nombres de tabla/columna.
+================================================================================
+
+--------------------------------------------------------------------------------
+1. MEDIDAS BASE DE HEADCOUNT, ROTACIÓN Y ASISTENCIA
+--------------------------------------------------------------------------------
+Empleados Activos = 
+CALCULATE(
+    DISTINCTCOUNT(Dim_Empleados[EmpleadoSK]),
+    Dim_Empleados[Estatus] = "Activo"
+)
+
+Total Bajas = 
+CALCULATE(
+    DISTINCTCOUNT(Dim_Empleados[EmpleadoSK]),
+    Dim_Empleados[Estatus] = "Inactivo"
+)
+
+Indice Rotacion % = 
+DIVIDE([Total Bajas], [Empleados Activos] + [Total Bajas], 0)
+
+Tasa Retencion % = 
+1 - [Indice Rotacion %]
+
+Tasa Ausentismo % = 
+DIVIDE(
+    SUM(Fact_Nomina_Asistencia[DiasAusencia]),
+    SUM(Fact_Nomina_Asistencia[DiasLaborables]),
+    0
+)
+
+Puntualidad Asistencia % = 
+1 - [Tasa Ausentismo %]
+
+--------------------------------------------------------------------------------
+2. MEDIDAS DE EVALUACIÓN, OKR, CLIMA Y SEGMENTACIÓN K-MEANS
+--------------------------------------------------------------------------------
+Desempeno Promedio = 
+AVERAGE(Fact_Evaluaciones_KMeans[PuntajeDesempeno])
+
+Cumplimiento OKR % = 
+AVERAGE(Fact_Evaluaciones_KMeans[CumplimientoOKR]) / 100
+
+Indice Clima Laboral % = 
+AVERAGE(Fact_Evaluaciones_KMeans[IndiceClima]) / 100
+
+Score eNPS = 
+ROUND(AVERAGE(Fact_Evaluaciones_KMeans[ScoreENPS]), 0)
+
+Talento Alto Potencial = 
+CALCULATE(
+    DISTINCTCOUNT(Fact_Evaluaciones_KMeans[EmpleadoSK]),
+    Fact_Evaluaciones_KMeans[PuntajeDesempeno] >= 4.3,
+    Fact_Evaluaciones_KMeans[PuntajePotencial] >= 4.2
+)
+
+Empleados Riesgo Fuga = 
+CALCULATE(
+    DISTINCTCOUNT(Fact_Evaluaciones_KMeans[EmpleadoSK]),
+    Fact_Evaluaciones_KMeans[CuadranteKMeans] = "Riesgo de Fuga"
+)
+
+Riesgo Critico Subpagados = 
+CALCULATE(
+    DISTINCTCOUNT(Fact_Evaluaciones_KMeans[EmpleadoSK]),
+    Fact_Evaluaciones_KMeans[CuadranteKMeans] = "Riesgo de Fuga",
+    Fact_Evaluaciones_KMeans[BrechaSalarialPct] < -5
+)
+
+Inversion Mensual Retencion = 
+SUM(Fact_Evaluaciones_KMeans[AjusteRetencionSugerido])
+
+--------------------------------------------------------------------------------
+3. MEDIDAS DE COMPENSACIÓN Y NÓMINA (RD$)
+--------------------------------------------------------------------------------
+Masa Salarial Mensual = 
+SUM(Fact_Nomina_Asistencia[SalarioBase]) + SUM(Fact_Nomina_Asistencia[Bonificaciones]) + SUM(Fact_Nomina_Asistencia[HorasExtras])
+
+Salario Promedio = 
+AVERAGE(Fact_Nomina_Asistencia[SalarioBase])
+
+Costo Horas Extras = 
+SUM(Fact_Nomina_Asistencia[HorasExtras])
+
+Inversion Beneficios = 
+SUM(Fact_Nomina_Asistencia[CostoBeneficios])
+
+Ejecucion Presupuestaria % = 
+DIVIDE([Masa Salarial Mensual], SUM(Fact_Nomina_Asistencia[PresupuestoAsignado]), 0)
+
+--------------------------------------------------------------------------------
+4. PLANTILLA DE TARJETA KPI EN HTML CONTENT (VISUALIZADOR HTML CONTENT)
+--------------------------------------------------------------------------------
+KPI_HTML_Empleados_Activos = 
+VAR Valor = FORMAT([Empleados Activos], "#,##0")
+RETURN
+"<div style='font-family:Segoe UI, sans-serif; background:#FFFFFF; border-radius:10px; border-top:4px solid #1E3A8A; padding:12px 14px; box-shadow:0 2px 6px rgba(0,0,0,0.06);'>
+  <div style='font-size:12px; font-weight:600; color:#475569;'>Total Empleados Activos</div>
+  <div style='display:flex; align-items:center; gap:8px; margin:6px 0;'>
+    <span style='font-size:22px;'>👥</span>
+    <span style='font-size:24px; font-weight:700; color:#0F172A;'>" & Valor & "</span>
+  </div>
+  <div style='font-size:11px; color:#15803D; background:#DCFCE7; display:inline-block; padding:2px 8px; border-radius:12px; font-weight:600;'>+4.2% ▲ vs. año ant.</div>
+</div>"
+
+--------------------------------------------------------------------------------
+5. FICHA 360° DINÁMICA DEL EMPLEADO EN HTML CONTENT (PÁGINA 5)
+--------------------------------------------------------------------------------
+Ficha_Empleado_HTML = 
+VAR Foto = SELECTEDVALUE(Dim_Empleados[FotoURL], "https://randomuser.me/api/portraits/men/1.jpg")
+VAR Nombre = SELECTEDVALUE(Dim_Empleados[NombreCompleto], "Seleccione un Colaborador")
+VAR Cargo = SELECTEDVALUE(Dim_Cargos[Cargo], "Cargo no especificado")
+VAR Dept = SELECTEDVALUE(Dim_Departamentos[Departamento], "Departamento")
+VAR Estatus = SELECTEDVALUE(Dim_Empleados[Estatus], "Activo")
+VAR Ingreso = FORMAT(SELECTEDVALUE(Dim_Empleados[FechaIngreso]), "dd/MM/yyyy")
+VAR Correo = SELECTEDVALUE(Dim_Empleados[CorreoCorporativo], "")
+RETURN
+"<div style='font-family:Segoe UI, sans-serif; background:#FFFFFF; border-radius:12px; padding:18px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.06);'>
+  <img src='" & Foto & "' style='width:105px; height:105px; border-radius:50%; object-fit:cover; border:3px solid #2563EB; margin-bottom:10px;' />
+  <div style='font-size:17px; font-weight:700; color:#0F172A;'>" & Nombre & "</div>
+  <div style='font-size:12px; color:#475569; margin-bottom:8px;'>" & Cargo & " • " & Dept & "</div>
+  <span style='background:#DCFCE7; color:#15803D; font-size:11px; font-weight:600; padding:3px 10px; border-radius:12px;'>● " & Estatus & "</span>
+  <hr style='border:none; border-top:1px solid #E2E8F0; margin:14px 0;' />
+  <div style='text-align:left; font-size:12px; color:#334155; line-height:1.8;'>
+    <div>📅 <b>Ingreso:</b> " & Ingreso & "</div>
+    <div>✉️ <b>Correo:</b> " & Correo & "</div>
+  </div>
+</div>"

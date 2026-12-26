@@ -1,0 +1,36 @@
+model Model
+	culture: es-DO
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-DO
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Dim_Departamentos","Dim_Sucursales","Dim_Cargos","Dim_Tiempo","Dim_Empleados","Fact_Nomina_Asistencia","Fact_Evaluaciones_KMeans","Fact_Historial_Empleado","_Medidas_DAX","OrigenExcel","Fact_Incidencias_Laborales","Fact_Asistencia_Horarios"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Dim_Departamentos
+ref table Dim_Sucursales
+ref table Dim_Cargos
+ref table Dim_Tiempo
+ref table Dim_Empleados
+ref table Fact_Nomina_Asistencia
+ref table Fact_Evaluaciones_KMeans
+ref table Fact_Historial_Empleado
+ref table _Medidas_DAX
+ref table DateTableTemplate_fa6fba55-fba0-4b53-a87a-0a7867217c39
+ref table LocalDateTable_b7e4a6a7-7e23-494a-b016-778276b2d37f
+ref table LocalDateTable_7ad09f2e-12eb-49b7-abb8-65b7a7c548b1
+ref table LocalDateTable_8c286532-da37-43ff-8c26-d98210728563
+ref table LocalDateTable_88571b6a-62c2-43ef-bd75-5b718fe9085d
+ref table Fact_Incidencias_Laborales
+ref table Fact_Asistencia_Horarios
+
+ref role RLS_Corporativo_Global
+ref role RLS_Gerente_Sucursal
+ref role RLS_Gerente_Departamento
+ref role RLS_Autoservicio_Empleado
+

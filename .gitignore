@@ -1,0 +1,12 @@
+
+~$*.xlsx
+*_clean_tmp.xlsx
+.backup/
+
+
+docs/Prompt_Maestro_*.txt
+*.tmp
+
+
+.github/workflows/
+

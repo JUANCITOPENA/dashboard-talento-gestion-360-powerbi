@@ -1,0 +1,92 @@
+table Fact_Nomina_Asistencia
+	lineageTag: 98c80650-5f20-4f30-91b7-f389fccad2a2
+
+	column NominaSK
+		dataType: int64
+		isKey
+		lineageTag: 66329e92-a7b0-459c-b740-1b28a38dab51
+		summarizeBy: none
+		sourceColumn: NominaSK
+
+	column FechaKey
+		dataType: int64
+		lineageTag: aa391e42-0f9c-4245-aa1e-3e643935bc91
+		summarizeBy: none
+		sourceColumn: FechaKey
+
+	column EmpleadoSK
+		dataType: int64
+		lineageTag: 6a2ed961-6eae-40e1-8229-cb459639a04e
+		summarizeBy: none
+		sourceColumn: EmpleadoSK
+
+	column DepartamentoID
+		dataType: int64
+		lineageTag: 79c9ff6d-cf91-45b5-9c75-ad452e683461
+		summarizeBy: none
+		sourceColumn: DepartamentoID
+
+	column SucursalID
+		dataType: int64
+		lineageTag: 656c14b5-a2f3-4783-a552-548c06545c1d
+		summarizeBy: none
+		sourceColumn: SucursalID
+
+	column SalarioBase
+		dataType: double
+		formatString: #,##0
+		lineageTag: 5bb08b59-b06d-482b-acab-93319b1a29fa
+		summarizeBy: sum
+		sourceColumn: SalarioBase
+
+	column HorasExtras
+		dataType: double
+		formatString: #,##0
+		lineageTag: a5811951-6a36-492e-89c3-ff7b7f692aa7
+		summarizeBy: sum
+		sourceColumn: HorasExtras
+
+	column Bonificaciones
+		dataType: double
+		formatString: #,##0
+		lineageTag: 8c7138ad-61cd-4b29-94b5-6c6143cdd1fc
+		summarizeBy: sum
+		sourceColumn: Bonificaciones
+
+	column CostoBeneficios
+		dataType: double
+		formatString: #,##0
+		lineageTag: df8706ed-1682-42ef-8223-9943e8dc7a6f
+		summarizeBy: sum
+		sourceColumn: CostoBeneficios
+
+	column PresupuestoAsignado
+		dataType: double
+		formatString: #,##0
+		lineageTag: ba95083e-3df8-4044-9ab7-3ca86420f20a
+		summarizeBy: sum
+		sourceColumn: PresupuestoAsignado
+
+	column DiasLaborables
+		dataType: int64
+		lineageTag: 20f76244-4185-413b-ace1-00a8b280c48b
+		summarizeBy: sum
+		sourceColumn: DiasLaborables
+
+	column DiasAusencia
+		dataType: int64
+		lineageTag: 0eb4eb84-7e77-4e64-973f-a8e4496cdabf
+		summarizeBy: sum
+		sourceColumn: DiasAusencia
+
+	partition Fact_Nomina_Asistencia = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(OrigenExcel), null, true),
+				    Hoja = Origen{[Item="Fact_Nomina_Asistencia",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados,{{"NominaSK", Int64.Type}, {"FechaKey", Int64.Type}, {"EmpleadoSK", Int64.Type}, {"DepartamentoID", Int64.Type}, {"SucursalID", Int64.Type}, {"SalarioBase", type number}, {"HorasExtras", type number}, {"Bonificaciones", type number}, {"CostoBeneficios", type number}, {"PresupuestoAsignado", type number}, {"DiasLaborables", Int64.Type}, {"DiasAusencia", Int64.Type}})
+				in
+				    Tipos
+

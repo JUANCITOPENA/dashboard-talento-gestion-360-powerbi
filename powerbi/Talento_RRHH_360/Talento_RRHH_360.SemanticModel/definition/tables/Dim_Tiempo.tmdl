@@ -1,0 +1,63 @@
+table Dim_Tiempo
+	lineageTag: a5499bac-9392-4e10-8507-b9c5c69f1e08
+	dataCategory: Time
+
+	column FechaKey
+		dataType: int64
+		isKey
+		lineageTag: 285826d5-ebb0-4fc4-afcb-91d86d6419cb
+		summarizeBy: none
+		sourceColumn: FechaKey
+
+	column Fecha
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: ce3c7fbe-762f-4a2d-981d-ebeef3832b2f
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Anio
+		dataType: int64
+		lineageTag: cb7763aa-9b31-4e0e-adcb-a74125950c66
+		summarizeBy: none
+		sourceColumn: Anio
+
+	column Trimestre
+		dataType: string
+		lineageTag: a60b01c7-40fc-423b-9671-37ae1fe23532
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+	column MesNum
+		dataType: int64
+		lineageTag: b3fa8170-2b42-49ce-a55a-0f4680eacef5
+		summarizeBy: none
+		sourceColumn: MesNum
+
+	column MesNombre
+		dataType: string
+		lineageTag: 3b3be2a6-d344-40b2-9b97-d99494b0f71b
+		summarizeBy: none
+		sourceColumn: MesNombre
+		sortByColumn: MesNum
+
+	column AnioMes
+		dataType: string
+		lineageTag: 26fecdbf-79cf-45e0-8118-ff4c65bd5d7a
+		summarizeBy: none
+		sourceColumn: AnioMes
+		sortByColumn: FechaKey
+
+	partition Dim_Tiempo = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(OrigenExcel), null, true),
+				    Hoja = Origen{[Item="Dim_Tiempo",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados,{{"FechaKey", Int64.Type}, {"Fecha", type date}, {"Anio", Int64.Type}, {"Trimestre", type text}, {"MesNum", Int64.Type}, {"MesNombre", type text}, {"AnioMes", type text}})
+				in
+				    Tipos
+

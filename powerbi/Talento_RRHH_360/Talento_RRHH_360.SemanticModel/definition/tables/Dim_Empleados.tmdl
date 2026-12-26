@@ -1,0 +1,188 @@
+table Dim_Empleados
+	lineageTag: 134b1cdf-df17-4ea6-9631-bcad5094b846
+
+	column EmpleadoSK
+		dataType: int64
+		isKey
+		lineageTag: dbcb57f8-4383-42dc-ae8d-f1f43e865d09
+		summarizeBy: none
+		sourceColumn: EmpleadoSK
+
+	column EmpleadoID
+		dataType: string
+		lineageTag: 3fbe0a03-2748-44f0-96cb-b2847a7d892a
+		summarizeBy: none
+		sourceColumn: EmpleadoID
+
+	column NombreCompleto
+		dataType: string
+		lineageTag: 3fe40030-e3a5-43fe-aaf8-0746e7f1e959
+		summarizeBy: none
+		sourceColumn: NombreCompleto
+
+	column Genero
+		dataType: string
+		lineageTag: 14300239-42cc-486c-a763-716f5b3a7bc4
+		summarizeBy: none
+		sourceColumn: Genero
+
+	column FechaNacimiento
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 9ef88990-d4ed-4322-9301-c152bf0008a9
+		summarizeBy: none
+		sourceColumn: FechaNacimiento
+
+		variation Variation
+			isDefault
+			relationship: c6c1fdd6-e996-494a-964e-135794a193c4
+			defaultHierarchy: LocalDateTable_b7e4a6a7-7e23-494a-b016-778276b2d37f.'Jerarquía de fechas'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Edad
+		dataType: int64
+		lineageTag: b62bc6a3-2da5-4bed-8243-304cfb80fdcc
+		summarizeBy: sum
+		sourceColumn: Edad
+
+		annotation SummarizationSetBy = Automatic
+
+	column RangoEdad
+		dataType: string
+		lineageTag: 37ab68a8-e9ad-4cd0-857a-65eac5e2d1eb
+		summarizeBy: none
+		sourceColumn: RangoEdad
+
+	column DepartamentoID
+		dataType: int64
+		lineageTag: d9b74e75-4035-4670-8277-2a1c013ee9ec
+		summarizeBy: none
+		sourceColumn: DepartamentoID
+
+	column SucursalID
+		dataType: int64
+		lineageTag: c8ed66d5-b89f-43f3-996a-caee49a65003
+		summarizeBy: none
+		sourceColumn: SucursalID
+
+	column CargoID
+		dataType: int64
+		lineageTag: a3761ed4-fc39-4ab2-aee5-26b3dcbca7e7
+		summarizeBy: none
+		sourceColumn: CargoID
+
+	column NivelAcademico
+		dataType: string
+		lineageTag: 93fd6f7c-9d7e-4c32-ba93-32cfd9b67479
+		summarizeBy: none
+		sourceColumn: NivelAcademico
+
+	column Modalidad
+		dataType: string
+		lineageTag: 54f52559-a676-4678-94c4-a0f73e798bc0
+		summarizeBy: none
+		sourceColumn: Modalidad
+
+	column TipoContrato
+		dataType: string
+		lineageTag: 98e3801b-663c-44e9-b363-ae8882a32865
+		summarizeBy: none
+		sourceColumn: TipoContrato
+
+	column FechaIngreso
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: cd2600d8-db9a-45d0-94be-da0af467bcf8
+		summarizeBy: none
+		sourceColumn: FechaIngreso
+
+		variation Variation
+			isDefault
+			relationship: 984e2b9a-4d70-4c8b-a6c1-bc27df8f39d3
+			defaultHierarchy: LocalDateTable_7ad09f2e-12eb-49b7-abb8-65b7a7c548b1.'Jerarquía de fechas'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FechaBaja
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 20366259-ddf5-4377-87e0-fc806f669903
+		summarizeBy: none
+		sourceColumn: FechaBaja
+
+		variation Variation
+			isDefault
+			relationship: e59afe2e-91d4-47bb-a670-5f9e8b8869e4
+			defaultHierarchy: LocalDateTable_8c286532-da37-43ff-8c26-d98210728563.'Jerarquía de fechas'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Estatus
+		dataType: string
+		lineageTag: f75b652d-e1a8-4ad5-b27c-b47defbd25be
+		summarizeBy: none
+		sourceColumn: Estatus
+
+	column TipoBaja
+		dataType: string
+		lineageTag: e26fe638-945e-4279-b0f5-8121e857c3a6
+		summarizeBy: none
+		sourceColumn: TipoBaja
+
+	column MotivoBaja
+		dataType: string
+		lineageTag: bc66e2f7-3a41-403b-adc0-17f927497057
+		summarizeBy: none
+		sourceColumn: MotivoBaja
+
+	column SalarioBaseMensual
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 29a433bc-f546-4674-99cc-74d751da8050
+		summarizeBy: sum
+		sourceColumn: SalarioBaseMensual
+
+		annotation SummarizationSetBy = Automatic
+
+	column BandaMercadoRef
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 54ad799d-7d6a-4c67-a442-82e81d7e30fd
+		summarizeBy: sum
+		sourceColumn: BandaMercadoRef
+
+		annotation SummarizationSetBy = Automatic
+
+	column MesesSinAscenso
+		dataType: int64
+		lineageTag: 5c03438b-e174-47ba-8031-d60d1e3ecba2
+		summarizeBy: sum
+		sourceColumn: MesesSinAscenso
+
+		annotation SummarizationSetBy = Automatic
+
+	column CorreoCorporativo
+		dataType: string
+		lineageTag: db42d540-77c4-4ca5-b6a4-79da51b1c86f
+		summarizeBy: none
+		sourceColumn: CorreoCorporativo
+
+	column FotoURL
+		dataType: string
+		lineageTag: e061191d-fc45-47d3-a45a-05f30303dc9a
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: FotoURL
+
+	partition Dim_Empleados = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(OrigenExcel), null, true),
+				    Hoja = Origen{[Item="Dim_Empleados",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados,{{"EmpleadoSK", Int64.Type}, {"EmpleadoID", type text}, {"NombreCompleto", type text}, {"Genero", type text}, {"FechaNacimiento", type date}, {"Edad", Int64.Type}, {"RangoEdad", type text}, {"DepartamentoID", Int64.Type}, {"SucursalID", Int64.Type}, {"CargoID", Int64.Type}, {"NivelAcademico", type text}, {"Modalidad", type text}, {"TipoContrato", type text}, {"FechaIngreso", type date}, {"FechaBaja", type date}, {"Estatus", type text}, {"TipoBaja", type text}, {"MotivoBaja", type text}, {"SalarioBaseMensual", Int64.Type}, {"BandaMercadoRef", Int64.Type}, {"MesesSinAscenso", Int64.Type}, {"CorreoCorporativo", type text}, {"FotoURL", type text}})
+				in
+				    Tipos
+

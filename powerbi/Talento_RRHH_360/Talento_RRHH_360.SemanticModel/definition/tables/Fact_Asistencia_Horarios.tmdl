@@ -1,0 +1,89 @@
+table Fact_Asistencia_Horarios
+	lineageTag: 196170f8-fdd2-428f-8781-5446635539da
+
+	column AsistenciaSK
+		dataType: int64
+		isKey
+		lineageTag: a220498b-0a76-4435-9a62-8f237aeb341d
+		summarizeBy: none
+		sourceColumn: AsistenciaSK
+
+	column FechaKey
+		dataType: int64
+		lineageTag: 7d650e51-8a90-45d0-a720-3dc1cbbb8352
+		summarizeBy: none
+		sourceColumn: FechaKey
+
+	column EmpleadoSK
+		dataType: int64
+		lineageTag: d45076cc-991f-44a2-a2cc-2d202eb41223
+		summarizeBy: none
+		sourceColumn: EmpleadoSK
+
+	column DepartamentoID
+		dataType: int64
+		lineageTag: 8492a90a-e5c2-4c12-ae4a-e2d8f598f2c4
+		summarizeBy: none
+		sourceColumn: DepartamentoID
+
+	column SucursalID
+		dataType: int64
+		lineageTag: 8019f059-748d-4417-ae6a-fbdb59d529f4
+		summarizeBy: none
+		sourceColumn: SucursalID
+
+	column Turno
+		dataType: string
+		lineageTag: 46385915-bbf9-4df0-b885-83ec8df4f510
+		summarizeBy: none
+		sourceColumn: Turno
+
+	column HoraEntradaProg
+		dataType: string
+		lineageTag: dd799af3-9454-4af7-97e9-788b2f479d77
+		summarizeBy: none
+		sourceColumn: HoraEntradaProg
+
+	column HoraEntradaReal
+		dataType: string
+		lineageTag: dcfb93df-14f9-4ecc-85e1-00738dbbe86c
+		summarizeBy: none
+		sourceColumn: HoraEntradaReal
+
+	column MinutosTardanza
+		dataType: int64
+		lineageTag: f597b036-1dba-4a47-a445-1db61ff3c647
+		summarizeBy: sum
+		sourceColumn: MinutosTardanza
+
+	column HorasTrabajadas
+		dataType: double
+		formatString: 0.0
+		lineageTag: f47efff1-6d9d-4f79-a795-721b2c7e948e
+		summarizeBy: sum
+		sourceColumn: HorasTrabajadas
+
+	column HorasExtrasDia
+		dataType: double
+		formatString: 0.0
+		lineageTag: 9fb286f4-8e2e-4728-b1c8-248d374f38a4
+		summarizeBy: sum
+		sourceColumn: HorasExtrasDia
+
+	column EstadoAsistencia
+		dataType: string
+		lineageTag: c9ed77c5-e1d0-4e08-b169-cfa6cc5aea72
+		summarizeBy: none
+		sourceColumn: EstadoAsistencia
+
+	partition Fact_Asistencia_Horarios = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(OrigenExcel), null, true),
+				    Hoja = Origen{[Item="Fact_Asistencia_Horarios",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados,{{"AsistenciaSK", Int64.Type}, {"FechaKey", Int64.Type}, {"EmpleadoSK", Int64.Type}, {"DepartamentoID", Int64.Type}, {"SucursalID", Int64.Type}, {"Turno", type text}, {"HoraEntradaProg", type text}, {"HoraEntradaReal", type text}, {"MinutosTardanza", Int64.Type}, {"HorasTrabajadas", type number}, {"HorasExtrasDia", type number}, {"EstadoAsistencia", type text}})
+				in
+				    Tipos
+

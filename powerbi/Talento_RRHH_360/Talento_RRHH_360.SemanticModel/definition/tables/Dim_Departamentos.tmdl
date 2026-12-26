@@ -1,0 +1,47 @@
+table Dim_Departamentos
+	lineageTag: 79f3ca15-af1f-48ea-bd80-102999e149a7
+
+	column DepartamentoID
+		dataType: int64
+		isKey
+		lineageTag: ec43255b-ac74-492c-81e1-81e3d77930ee
+		summarizeBy: none
+		sourceColumn: DepartamentoID
+
+	column Departamento
+		dataType: string
+		lineageTag: dcb352ac-ca7d-4bdd-ba6e-4324294cfafc
+		summarizeBy: none
+		sourceColumn: Departamento
+
+	column CodigoDept
+		dataType: string
+		lineageTag: 5c6b550b-6892-4f57-8a17-c0d46a17b70c
+		summarizeBy: none
+		sourceColumn: CodigoDept
+
+	column SalarioMinRef
+		dataType: int64
+		formatString: #,##0
+		lineageTag: d2eab5bd-0fb1-4bae-b688-33b9394030c7
+		summarizeBy: none
+		sourceColumn: SalarioMinRef
+
+	column SalarioMaxRef
+		dataType: int64
+		formatString: #,##0
+		lineageTag: c179f697-c430-4b69-8074-df0ff8a2d799
+		summarizeBy: none
+		sourceColumn: SalarioMaxRef
+
+	partition Dim_Departamentos = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(OrigenExcel), null, true),
+				    Hoja = Origen{[Item="Dim_Departamentos",Kind="Sheet"]}[Data],
+				    Encabezados = Table.PromoteHeaders(Hoja, [PromoteAllScalars=true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados,{{"DepartamentoID", Int64.Type}, {"Departamento", type text}, {"CodigoDept", type text}, {"SalarioMinRef", Int64.Type}, {"SalarioMaxRef", Int64.Type}})
+				in
+				    Tipos
+

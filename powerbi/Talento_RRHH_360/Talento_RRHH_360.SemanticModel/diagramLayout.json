@@ -1,0 +1,139 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1526.7516272479604,
+            "y": 0
+          },
+          "nodeIndex": "_Medidas_DAX",
+          "nodeLineageTag": "91ceca75-b680-468c-ae5d-9ca72dc2a764",
+          "size": {
+            "height": 1000,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1175.7516272479604,
+            "y": 273.74795539153376
+          },
+          "nodeIndex": "Dim_Cargos",
+          "nodeLineageTag": "c5b8622a-951c-46ff-91f5-a6de41d1b303",
+          "size": {
+            "height": 254,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 481.85515430613987,
+            "y": 0
+          },
+          "nodeIndex": "Dim_Departamentos",
+          "nodeLineageTag": "79f3ca15-af1f-48ea-bd80-102999e149a7",
+          "size": {
+            "height": 218,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 767.588554276191,
+            "y": 264.75025554801948
+          },
+          "nodeIndex": "Dim_Empleados",
+          "nodeLineageTag": "134b1cdf-df17-4ea6-9631-bcad5094b846",
+          "size": {
+            "height": 684,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 985.17542994707958,
+            "y": 0
+          },
+          "nodeIndex": "Dim_Sucursales",
+          "nodeLineageTag": "1a6fc892-643c-47b7-82c0-401748cb9b54",
+          "size": {
+            "height": 240,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 26,
+            "y": 569.45049931319966
+          },
+          "nodeIndex": "Dim_Tiempo",
+          "nodeLineageTag": "a5499bac-9392-4e10-8507-b9c5c69f1e08",
+          "size": {
+            "height": 301,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 465.40717969991294,
+            "y": 418.42467169421116
+          },
+          "nodeIndex": "Fact_Evaluaciones_KMeans",
+          "nodeLineageTag": "8bccacef-379e-461d-8462-7944c8a2207c",
+          "size": {
+            "height": 590,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 1156.5716658812598,
+            "y": 603.94489054648932
+          },
+          "nodeIndex": "Fact_Historial_Empleado",
+          "nodeLineageTag": "f0350a57-1a38-4e45-b6ff-1f6058eab6e2",
+          "size": {
+            "height": 264,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 187.99004137122074,
+            "y": 109.27551896424734
+          },
+          "nodeIndex": "Fact_Nomina_Asistencia",
+          "nodeLineageTag": "98c80650-5f20-4f30-91b7-f389fccad2a2",
+          "size": {
+            "height": 403,
+            "width": 234
+          },
+          "zIndex": 9
+        }
+      ],
+      "name": "Todas las tablas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas las tablas",
+  "defaultDiagram": "Todas las tablas"
+}

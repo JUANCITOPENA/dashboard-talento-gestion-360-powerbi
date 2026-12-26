@@ -1,0 +1,23 @@
+// ============================================================================
+// MEDIDAS DAX COMPLEMENTARIAS PARA DÍAS LABORABLES EXACTOS (REPÚBLICA DOMINICANA)
+// ============================================================================
+
+Dias Laborables Exactos = 
+SUM(Dim_Tiempo[EsDiaLaborable])
+
+Dias Feriados en Periodo = 
+SUM(Dim_Tiempo[EsFeriado])
+
+Dias Laborables Transcurridos = 
+CALCULATE(
+    SUM(Dim_Tiempo[EsDiaLaborable]),
+    Dim_Tiempo[Fecha] <= TODAY()
+)
+
+Tasa Ausentismo Real % = 
+VAR DiasHabilesTotales = [Dias Laborables Exactos] * [Empleados Activos]
+RETURN
+DIVIDE(SUM(Fact_Nomina_Asistencia[DiasAusencia]), DiasHabilesTotales, 0)
+
+Costo Diario Nomina Laborable = 
+DIVIDE([Masa Salarial Mensual], [Dias Laborables Exactos], 0)
