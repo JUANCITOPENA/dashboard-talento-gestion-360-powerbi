@@ -65,11 +65,13 @@
 - **Lenguajes:** **DAX** (132 medidas), **Power Query (M)** (`Dim_Tiempo_Feriados_RD_2020_2026.pq`), **HTML5 / CSS3 / SVG** (`HTML Content`), **T-SQL** y **Python** (auditoría de calidad de datos).
 - **Metodología:** **Kimball (Esquema Estrella)** + **Storytelling con Datos (regla 60-30-10 WCAG AAA)** + **GitOps / CI/CD** (`docs/ci-cd-powerbi.yml`).
 
-```text
-SQL Server (ACID) / Excel (.xlsx) ──▶ Power Query (M) ──▶ Modelo Estrella TMDL (10 Tablas + 132 DAX + 4 RLS)
-                                                                      │
-                                                                      ▼
-                                            Reporte PBIR (9 Páginas 16:9 + 21 Tooltips HTML/SVG)
+```mermaid
+flowchart LR
+    A["SQL Server ACID<br/>(DW_Talento_RRHH)"] --> C["Power Query (M)<br/>Feriados RD Ley 139-97"]
+    B["Excel Multi-Hoja<br/>(DW_Talento_RRHH_2020_2026.xlsx)"] --> C
+    C --> D["Modelo Estrella TMDL<br/>5 Dimensiones + 5 Hechos<br/>132 Medidas DAX + 4 Roles RLS"]
+    D --> E["Reporte Modular PBIR<br/>9 Páginas 16:9 + 21 Tooltips HTML/SVG"]
+    E --> F["Power BI Service / Fabric<br/>+ GitHub CI/CD"]
 ```
 
 ---
@@ -94,6 +96,24 @@ Reglas de calidad aplicadas sobre el 100% del dataset:
 | 8 | **`Fact_Historial_Empleado`** | Hechos | **3,165** | PK `HistorialSK` • FK `EmpleadoSK` |
 | 9 | **`Fact_Incidencias_Laborales`** | Hechos | **2,636** | PK `IncidenciaSK` • FK `FechaKey`, `EmpleadoSK` |
 | 10 | **`Fact_Asistencia_Horarios`** | Hechos | **19,206** | PK `AsistenciaSK` • FK `FechaKey`, `EmpleadoSK` |
+
+### 🌟 Diagrama Entidad-Relación (Modelo Estrella Kimball)
+
+```mermaid
+erDiagram
+    Dim_Departamentos ||--o{ Dim_Empleados : "DepartamentoID"
+    Dim_Sucursales ||--o{ Dim_Empleados : "SucursalID"
+    Dim_Cargos ||--o{ Dim_Empleados : "CargoID"
+    Dim_Empleados ||--o{ Fact_Nomina_Asistencia : "EmpleadoSK"
+    Dim_Empleados ||--o{ Fact_Evaluaciones_KMeans : "EmpleadoSK"
+    Dim_Empleados ||--o{ Fact_Historial_Empleado : "EmpleadoSK"
+    Dim_Empleados ||--o{ Fact_Incidencias_Laborales : "EmpleadoSK"
+    Dim_Empleados ||--o{ Fact_Asistencia_Horarios : "EmpleadoSK"
+    Dim_Tiempo ||--o{ Fact_Nomina_Asistencia : "FechaKey"
+    Dim_Tiempo ||--o{ Fact_Evaluaciones_KMeans : "FechaKey"
+    Dim_Tiempo ||--o{ Fact_Incidencias_Laborales : "FechaKey"
+    Dim_Tiempo ||--o{ Fact_Asistencia_Horarios : "FechaKey"
+```
 
 ---
 
