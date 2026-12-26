@@ -97,7 +97,13 @@ Reglas de calidad aplicadas sobre el 100% del dataset:
 | 9 | **`Fact_Incidencias_Laborales`** | Hechos | **2,636** | PK `IncidenciaSK` • FK `FechaKey`, `EmpleadoSK` |
 | 10 | **`Fact_Asistencia_Horarios`** | Hechos | **19,206** | PK `AsistenciaSK` • FK `FechaKey`, `EmpleadoSK` |
 
-### 🌟 Diagrama Entidad-Relación (Modelo Estrella Kimball)
+### 🌟 Diagrama del Modelo Estrella en Power BI (Vista de Modelo Real)
+
+![Diagrama del Modelo Estrella en Power BI](assets/Screenshot_10.png)
+
+> **Vista previa del Set de Datos Auditado en Excel (`Dim_Empleados`):**
+>
+> ![Dataset Excel Dim_Empleados](assets/Screenshot_16.png)
 
 ```mermaid
 erDiagram
@@ -657,7 +663,7 @@ RETURN
 ## 🖥️ 7. Manual Detallado de las 9 Páginas del Dashboard
 
 ### 📊 Página 1: Resumen Ejecutivo (`pag_resumen`)
-![Página 1 - Resumen Ejecutivo](assets/Screenshot_1.png)
+![Página 1 - Resumen Ejecutivo](assets/Screenshot_17.png)
 - **Datos que muestra:** Plantilla activa (`1,196` activos / `1,456` vigentes), retención (`72.8%`), rotación (`27.2%`), evolución anual de headcount vs. bajas, distribución por departamento y género, y tabla HTML consolidada por sucursal con barra salarial `RD$`.
 - **Importancia de negocio:** Es la portada ejecutiva para el Comité Directivo; en 10 segundos resume el tamaño, estabilidad y costo de la fuerza laboral.
 - **Decisiones que se toman:** Aprobar planes de contratación por sucursal, detectar departamentos sobredimensionados o con fugas anómalas y equilibrar diversidad de género.
@@ -667,7 +673,7 @@ RETURN
 ---
 
 ### 🎯 Página 2: Evaluación y Desempeño 9-Box (`pag_evaluacion`)
-![Página 2 - Evaluación y Desempeño](assets/Screenshot_2.png)
+![Página 2 - Evaluación y Desempeño](assets/Screenshot_18.png)
 - **Datos que muestra:** Desempeño promedio (`3.89/5.0`), cumplimiento OKR (`74.1%`), matriz **9-Box** (Desempeño vs. Potencial), cumplimiento OKR por área, competencias clave (Liderazgo, Ejecución, Innovación) y tabla Top Talento con fotos.
 - **Importancia de negocio:** Mide si la inversión salarial se traduce en resultados reales y prepara el plan de sucesión gerencial.
 - **Decisiones que se toman:** Seleccionar candidatos a promoción (Alto Potencial), asignar bonos por OKR y diseñar planes de capacitación para cerrar brechas de competencias.
@@ -677,7 +683,7 @@ RETURN
 ---
 
 ### 🔄 Página 3: Clima Laboral, Rotación y Asistencia (`pag_clima`)
-![Página 3 - Clima y Rotación](assets/Screenshot_3.png)
+![Página 3 - Clima y Rotación](assets/Screenshot_19.png)
 - **Datos que muestra:** Clima Laboral (`84.6%`), Score eNPS (`+67.7`), rotación mensual voluntaria vs. involuntaria, encuesta de clima 100% apilada por dimensión, motivos de baja y evolución mensual de asistencia (`98.2%`) vs. ausentismo (`1.8%`) bajo **Ley 139-97**.
 - **Importancia de negocio:** Conecta la satisfacción interna con la pérdida de talento y el ausentismo operativo.
 - **Decisiones que se toman:** Atacar las causas raíz de renuncias voluntarias, intervenir departamentos con clima bajo y reforzar control de asistencia en meses pico.
@@ -687,7 +693,7 @@ RETURN
 ---
 
 ### 💰 Página 4: Compensación, Nómina y Beneficios (`pag_nomina`)
-![Página 4 - Nómina y Compensación](assets/Screenshot_4.png)
+![Página 4 - Nómina y Compensación](assets/Screenshot_20.png)
 - **Datos que muestra:** Masa salarial en `RD$`, ejecución presupuestaria, horas extras, salario promedio vs. banda de mercado por nivel jerárquico, treemap de beneficios y dispersión de equidad salarial.
 - **Importancia de negocio:** Control financiero directo de la partida presupuestaria más grande de la empresa (nómina y beneficios).
 - **Decisiones que se toman:** Corregir desviaciones presupuestarias, nivelar puestos críticos subpagados frente al mercado RD y optimizar el gasto en horas extras.
@@ -697,7 +703,7 @@ RETURN
 ---
 
 ### 👤 Página 5: Ficha 360° e Historial del Empleado (`pag_ficha`)
-![Página 5 - Ficha Empleado 360](assets/Screenshot_5.png)
+![Página 5 - Ficha Empleado 360](assets/Screenshot_21.png)
 - **Datos que muestra:** Expediente individual completo con foto HD (`104×104`), cargo, sucursal, antigüedad, modalidad, correo, salario, evolución salarial/desempeño, historial de promociones y tabla de evaluaciones por período.
 - **Importancia de negocio:** Permite a RRHH y gerentes revisar un caso individual en 1 clic durante evaluaciones 1-a-1 o comités de promoción (ej. detectar perfiles sobrecalificados como *Yudelka Tavárez Jiménez*).
 - **Decisiones que se toman:** Aprobar ascensos, movilidad interna, ajustes salariales individuales o planes de mejora.
@@ -707,7 +713,7 @@ RETURN
 ---
 
 ### 🛡️ Página 6: Talento, Riesgo de Fuga y Retención K-Means (`pag_retencion`)
-![Página 6 - Talento y Retención K-Means](assets/Screenshot_6.png)
+![Página 6 - Talento y Retención K-Means](assets/Screenshot_22.png)
 - **Datos que muestra:** Matriz SVG K-Means en 4 cuadrantes (*Riesgo de Fuga, Estrellas Recientes, Estancados, En Desarrollo*), empleados subpagados críticos, brecha salarial por nivel académico, inversión sugerida de retención y **ROI estimado**.
 - **Importancia de negocio:** Convierte la analítica descriptiva en **analítica prescriptiva**: dice exactamente a quién retener, cuánto cuesta y cuál es el retorno financiero.
 - **Decisiones que se toman:** Aprobar presupuesto de retención focalizada y priorizar ascensos en perfiles con >24 meses estancados.
@@ -717,7 +723,7 @@ RETURN
 ---
 
 ### ⚖️ Página 7: Incidencias Laborales y Ministerio de Trabajo (`pag_incidencias`)
-![Página 7 - Incidencias y MT](assets/Screenshot_7.png)
+![Página 7 - Incidencias y MT](assets/Screenshot_23.png)
 - **Datos que muestra:** Total de incidencias (`2,636`), días productivos perdidos, costo financiero `RD$`, casos críticos/MT, distribución por tipo/categoría y bitácora de casos con fotos.
 - **Importancia de negocio:** Mitiga riesgos legales ante el Ministerio de Trabajo (MT), controla accidentes laborales y cuantifica el costo oculto de licencias y suspensiones.
 - **Decisiones que se toman:** Reforzar seguridad industrial en plantas con accidentes, auditar casos legales abiertos y reducir ausencias injustificadas.
@@ -727,7 +733,7 @@ RETURN
 ---
 
 ### 🕒 Página 8: Horarios, Turnos y Ponches (`pag_asistencia`)
-![Página 8 - Horarios y Ponches](assets/Screenshot_8.png)
+![Página 8 - Horarios y Ponches](assets/Screenshot_24.png)
 - **Datos que muestra:** Total de ponches 2026 (`19,206`, 100% cobertura en vigentes), puntualidad horaria, tardanzas por turno, horas extras diarias y tabla detallada de control diario de ponches.
 - **Importancia de negocio:** Control operativo diario de entrada/salida para plantas, almacenes y sucursales comerciales.
 - **Decisiones que se toman:** Reasignar turnos problemáticos, controlar fatiga por exceso de horas extras y aplicar medidas disciplinarias objetivas por reincidencia en tardanzas.
@@ -737,7 +743,7 @@ RETURN
 ---
 
 ### 👨‍💻 Página 9: Autor y Arquitectura del Proyecto (`pag_autor`)
-![Página 9 - Autor](assets/Screenshot_9.png)
+![Página 9 - Autor](assets/Screenshot_25.png)
 - **Datos que muestra:** Biografía técnica del autor (**Ing. Juancito Peña Vizcaíno**), resumen de arquitectura PBIP/TMDL/SQL Server y botones interactivos con íconos HD de redes sociales (`LinkedIn`, `GitHub`, `YouTube`, `Instagram`, `Facebook`).
 - **Importancia de negocio:** Gobernanza, trazabilidad de autoría y canal directo de soporte técnico para el portafolio empresarial.
 
