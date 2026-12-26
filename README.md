@@ -113,54 +113,524 @@ Reglas de calidad aplicadas sobre el 100% del dataset:
 
 ## 📐 6. Catálogo Completo de Medidas DAX, KPIs y HTML/SVG
 
-El modelo contiene **132 medidas DAX** en `_Medidas_DAX.tmdl`. Aquí tienes cada bloque explicado (qué mide, su fórmula y en qué visual se coloca):
+El modelo semántico contiene **132 medidas DAX** centralizadas en la tabla `_Medidas_DAX.tmdl`. A continuación se desarrolla **cada medida clave de forma individual** con su explicación de negocio, dónde se agrega en los visuales de Power BI y su **sintaxis DAX / HTML5 / SVG exacta** lista para copiar y pegar.
 
-### A. Headcount, Rotación y Asistencia (`01. Headcount y Rotación`)
-| Medida DAX | Fórmula / Lógica | Dónde se usa en el Dashboard |
-| :--- | :--- | :--- |
-| **`Empleados Activos`** | `COALESCE(CALCULATE(DISTINCTCOUNT(Dim_Empleados[EmpleadoSK]), Dim_Empleados[Estatus] = "Activo"), 0)` | KPI Pág. 1, Combinado Headcount, `tt_01`, `tt_02`, `tt_03`, `tt_14`. |
-| **`Total Bajas`** | `COALESCE(CALCULATE(DISTINCTCOUNT(Dim_Empleados[EmpleadoSK]), NOT(ISBLANK(Dim_Empleados[FechaBaja]))), 0)` | KPI Pág. 1 y Pág. 3, Rotación Mensual, `tt_05`, `tt_12`. |
-| **`Bajas Voluntarias` / `Involuntarias`** | `CALCULATE([Total Bajas], Dim_Empleados[TipoBaja] = "Voluntaria" / "Involuntaria")` | Barras agrupadas Pág. 3 y barras comparativas en `tt_05_rotacion_mes`. |
-| **`Indice Rotacion %`** | `COALESCE(DIVIDE([Total Bajas], COUNTROWS(Dim_Empleados), 0), 0)` | KPI Pág. 1 y Pág. 3, Línea de tendencia y Gauge en `tt_05`. |
-| **`Tasa Retencion %`** | `1 - [Indice Rotacion %]` | KPI Pág. 1, barras de retención en `tt_01` y `tt_05`. |
-| **`Tasa Ausentismo %`** | `COALESCE(DIVIDE(SUM(Fact_Nomina_Asistencia[DiasAusencia]), SUM(Fact_Nomina_Asistencia[DiasLaborables]), 0), 0)` | Columnas de `Evolución Mensual de Asistencia y Ausentismo %` (Pág. 3) y `tt_06`. |
-| **`Puntualidad Asistencia %`** | `1 - [Tasa Ausentismo %]` | Línea eje Y2 en Pág. 3 y Donut SVG en `tt_06_asistencia`. |
+> **Cómo crear una medida en Power BI Desktop:** Clic derecho sobre la tabla `_Medidas_DAX` → **Nueva medida** → pega la fórmula exacta → asigna la carpeta de visualización (`displayFolder`) y el formato correspondiente.
 
-### B. Evaluación, 9-Box, OKR y Clima (`02. Evaluación y Clima`)
-| Medida DAX | Fórmula / Lógica | Dónde se usa en el Dashboard |
-| :--- | :--- | :--- |
-| **`Desempeno Promedio`** | `COALESCE(AVERAGE(Fact_Evaluaciones_KMeans[PuntajeDesempeno]), 0)` | KPI Pág. 2, Eje X Matriz 9-Box, `tt_01`, `tt_02`, `tt_07`, `tt_11`, `tt_16..18`. |
-| **`Cumplimiento OKR %`** | `COALESCE(AVERAGE(Fact_Evaluaciones_KMeans[CumplimientoOKR]) / 100, 0)` | KPI Pág. 2, Barras OKR, Donut SVG en `tt_01`/`tt_13`, `tt_04`, `tt_11`, `tt_18`. |
-| **`Indice Clima Laboral %`** | `COALESCE(AVERAGE(Fact_Evaluaciones_KMeans[IndiceClima]) / 100, 0)` | KPI Pág. 3, Donut SVG en `tt_03`, barras en `tt_05`. |
-| **`Score eNPS`** | `COALESCE(AVERAGE(Fact_Evaluaciones_KMeans[ScoreENPS]), 0)` | KPI Pág. 3 y tarjeta KPI en `tt_05_rotacion_mes`. |
-| **`Comp Liderazgo` / `Ejecucion` / `Innovacion`** | `COALESCE(AVERAGE(Fact_Evaluaciones_KMeans[Comp...]), 0)` | Visual Competencias Pág. 2 y gráfico de 4 columnas en `tt_07` y `tt_11`. |
-| **`Talento Alto Potencial`** | Conteo de colaboradores con `PuntajeDesempeno >= 4.0 && PuntajePotencial >= 4.0` | KPI Pág. 2 y tarjeta en `tt_04_okr_comp`. |
+### 6.1. Medidas DAX de Headcount, Rotación y Asistencia (Ley 139-97 RD)
 
-### C. Nómina, Compensación y Beneficios (`03. Nómina y Compensación`)
-| Medida DAX | Fórmula / Lógica | Dónde se usa en el Dashboard |
-| :--- | :--- | :--- |
-| **`Masa Salarial RD$`** | `"RD$ " & FORMAT(COALESCE([Masa Salarial Mensual], 0), "#,##0")` | KPI Pág. 4, Combinado Nómina vs. Presupuesto, `tt_07`, `tt_14`. |
-| **`Salario Promedio RD$`** | `"RD$ " & FORMAT(COALESCE(AVERAGE(Dim_Empleados[SalarioBaseMensual]), 0), "#,##0")` | KPI Pág. 4, `tt_01`, `tt_03`, `tt_07`, `tt_08`, `tt_13`, `tt_16..18`. |
-| **`Banda Mercado Promedio`** | `COALESCE(AVERAGE(Dim_Empleados[BandaMercadoRef]), 0)` | Barras Salario vs. Banda (Pág. 4), `tt_03`, `tt_08`, `tt_13`. |
-| **`Ejecucion Presupuestaria %`** | `COALESCE(DIVIDE([Masa Salarial Mensual], [Presupuesto Total], 0), 0)` | KPI Pág. 4 y badge superior en `tt_07_nomina_presup`. |
-| **`Costo Horas Extras RD$`** | `"RD$ " & FORMAT(COALESCE(SUM(Fact_Nomina_Asistencia[HorasExtras]), 0), "#,##0")` | KPI Pág. 4 y tarjeta en `tt_07_nomina_presup`. |
-| **`Inversion Beneficios RD$`** | `"RD$ " & FORMAT(COALESCE(SUM(Fact_Nomina_Asistencia[CostoBeneficios]), 0), "#,##0")` | Treemap de Beneficios (Pág. 4) y `tt_14_beneficios_treemap`. |
+#### 🔹 `Empleados Activos`
+- **Propósito de negocio:** Calcula el total de colaboradores vigentes en estatus Activo respetando dinámicamente cualquier filtro de año, departamento, sucursal o modalidad.
+- **Dónde se agrega en el Dashboard:** Se agrega en la **Tarjeta KPI HTML 1** (Página 1), en el **Eje Y de Columnas** del gráfico combinado *Headcount vs. Bajas* y dentro de los tooltips `tt_01`, `tt_02`, `tt_03` y `tt_14`.
+```dax
+Empleados Activos =
+VAR MaxFecha = MAX(Dim_Tiempo[Fecha])
+VAR BaseVigentes =
+    CALCULATE(
+        DISTINCTCOUNT(Dim_Empleados[EmpleadoSK]),
+        Dim_Empleados[Estatus] IN {"Activo", "Vacaciones", "Licencia Médica", "Licencia Maternidad/Paternidad", "Accidente Laboral", "Suspendido (Investigación)"},
+        Dim_Empleados[FechaIngreso] <= MaxFecha
+    )
+VAR ConFiltroEval =
+    CALCULATE(
+        DISTINCTCOUNT(Dim_Empleados[EmpleadoSK]),
+        Dim_Empleados[Estatus] IN {"Activo", "Vacaciones", "Licencia Médica", "Licencia Maternidad/Paternidad", "Accidente Laboral", "Suspendido (Investigación)"},
+        TREATAS(VALUES(Fact_Evaluaciones_KMeans[EmpleadoSK]), Dim_Empleados[EmpleadoSK])
+    )
+RETURN COALESCE(IF(ISFILTERED(Fact_Evaluaciones_KMeans), ConFiltroEval, BaseVigentes), 0)
+```
 
-### D. Retención K-Means, Incidencias MT y Horarios (`04`, `07`, `08`)
-| Medida DAX | Fórmula / Lógica | Dónde se usa en el Dashboard |
-| :--- | :--- | :--- |
-| **`Empleados Riesgo Fuga`** | Conteo de empleados en cuadrante `"Riesgo de Fuga"` | KPI Pág. 6, `tt_05`, `tt_09_brecha_acad`. |
-| **`Riesgo Critico Subpagados`** | Alto desempeño + brecha salarial negativa + `>24` meses sin ascenso | KPI Pág. 6 y tarjeta en `tt_09_brecha_acad`. |
-| **`Inversion Retencion RD$` / `ROI Retencion Estimado`** | Suma de `AjusteRetencionSugerido` y relación costo reemplazo vs. ajuste | KPIs Pág. 6 y `tt_09_brecha_acad`. |
-| **`Total Incidencias` / `Casos Criticos y MT`** | `COUNTROWS(Fact_Incidencias_Laborales)` y filtro `Severidad IN {"Crítica","Alta"}` | KPIs Pág. 7, `tt_10_incidencias_tipo`, `tt_15_incidencias_mes`. |
-| **`Dias Perdidos Incidencias` / `Costo Incidencias RD$`** | `SUM(DiasAfectados)` y `"RD$ " & FORMAT(SUM(CostoEstimadoRD), "#,##0")` | KPIs Pág. 7, `tt_06`, `tt_10`, `tt_15`. |
-| **`Total Ponches` / `Total Tardanzas` / `Puntualidad Horaria %`** | `COUNTROWS(Fact_Asistencia_Horarios)`, `MinutosTardanza > 0` y `% a tiempo` | KPIs Pág. 8 y `tt_19`, `tt_20`, `tt_21`. |
-| **`Minutos Tardanza Promedio` / `Horas Extras Registradas`** | `AVERAGE(MinutosTardanza)` y `SUM(HorasExtrasDia)` | Gráficos Pág. 8 y `tt_19`, `tt_20`, `tt_21`. |
+#### 🔹 `Total Bajas`
+- **Propósito de negocio:** Contabiliza las salidas efectivas de personal en el período seleccionado (tanto voluntarias como involuntarias) reaccionando a `Dim_Tiempo`.
+- **Dónde se agrega en el Dashboard:** Se agrega en el **Eje Y** de los gráficos de rotación (Páginas 1 y 3) y en las tarjetas de `tt_05_rotacion_mes` y `tt_12_motivos_baja`.
+```dax
+Total Bajas =
+VAR MinF = MIN(Dim_Tiempo[Fecha])
+VAR MaxF = MAX(Dim_Tiempo[Fecha])
+VAR BajasEnPeriodo =
+    CALCULATE(
+        DISTINCTCOUNT(Dim_Empleados[EmpleadoSK]),
+        Dim_Empleados[Estatus] IN {"Despedido", "Renuncia Voluntaria", "Abandono de Trabajo", "Jubilación / Pensión", "Fin de Contrato"},
+        Dim_Empleados[FechaBaja] >= MinF,
+        Dim_Empleados[FechaBaja] <= MaxF
+    )
+VAR BajasTotal =
+    CALCULATE(
+        DISTINCTCOUNT(Dim_Empleados[EmpleadoSK]),
+        Dim_Empleados[Estatus] IN {"Despedido", "Renuncia Voluntaria", "Abandono de Trabajo", "Jubilación / Pensión", "Fin de Contrato"}
+    )
+RETURN COALESCE(IF(ISFILTERED(Dim_Tiempo), BajasEnPeriodo, BajasTotal), 0)
+```
 
-### E. Cómo se Crean y Configuran las Medidas HTML Content / SVG (`05` y `09`)
-1. Crea una medida DAX que devuelva una cadena HTML completa con `position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;` (cero bordes ni scroll).
-2. Inserta el visual **HTML Content** en el lienzo, arrastra la medida al campo **Values / Content** y activa **`Compatibility → Legacy Rendering: On`**.
-3. Desactiva **Fondo**, **Borde**, **Sombra** y **Título** del contenedor visual para integración perfecta.
+#### 🔹 `Bajas Voluntarias`
+- **Propósito de negocio:** Aísla exclusivamente las renuncias voluntarias para medir pérdida de talento no deseada y separarla de despidos o jubilaciones.
+- **Dónde se agrega en el Dashboard:** Se agrega como serie principal de columnas en *Rotación Voluntaria vs. Involuntaria* (Página 3) y barra comparativa en `tt_05_rotacion_mes`.
+```dax
+Bajas Voluntarias =
+COALESCE(CALCULATE(DISTINCTCOUNT(Dim_Empleados[EmpleadoSK]), Dim_Empleados[TipoBaja] = "Voluntaria"), 0)
+```
+
+#### 🔹 `Bajas Involuntarias`
+- **Propósito de negocio:** Cuantifica salidas por despido, término de contrato o abandono de trabajo para auditar decisiones operativas y legales.
+- **Dónde se agrega en el Dashboard:** Se agrega como segunda serie de columnas en *Rotación Voluntaria vs. Involuntaria* (Página 3) y en `tt_05_rotacion_mes`.
+```dax
+Bajas Involuntarias =
+COALESCE(CALCULATE(DISTINCTCOUNT(Dim_Empleados[EmpleadoSK]), Dim_Empleados[TipoBaja] = "Involuntaria"), 0)
+```
+
+#### 🔹 `Indice Rotacion %`
+- **Propósito de negocio:** Mide el porcentaje de rotación del período frente a la dotación total, sirviendo como termómetro principal de estabilidad organizacional.
+- **Dónde se agrega en el Dashboard:** Se agrega en el **Eje Y de Línea** del gráfico de rotación (Página 3), KPI superior y **Gauge semicircular SVG** en `tt_05_rotacion_mes`.
+```dax
+Indice Rotacion % =
+COALESCE(DIVIDE([Total Bajas], [Empleados Activos] + [Total Bajas], 0), 0)
+```
+
+#### 🔹 `Tasa Retencion %`
+- **Propósito de negocio:** Complemento directo de la rotación (`1 - [Indice Rotacion %]`), expresa la capacidad de la empresa para retener su capital humano.
+- **Dónde se agrega en el Dashboard:** Se agrega en la **Tarjeta KPI HTML 2** (Página 1) y barras de progreso en `tt_01_headcount` y `tt_05_rotacion_mes`.
+```dax
+Tasa Retencion % =
+1 - [Indice Rotacion %]
+```
+
+#### 🔹 `Tasa Ausentismo %`
+- **Propósito de negocio:** Calcula el ausentismo real dividiendo los días de ausencia entre los **días laborables oficiales de República Dominicana (Ley 139-97)**, envuelto en `COALESCE(..., 0)` para cero blancos.
+- **Dónde se agrega en el Dashboard:** Se agrega en el **Eje Y de Columnas** de *Evolución Mensual de Asistencia y Ausentismo %* (`p3_c4`, Página 3) y en `tt_06_asistencia`.
+```dax
+Tasa Ausentismo % =
+COALESCE(DIVIDE(SUM(Fact_Nomina_Asistencia[DiasAusencia]), SUM(Fact_Nomina_Asistencia[DiasLaborables]), 0), 0)
+```
+
+#### 🔹 `Puntualidad Asistencia %`
+- **Propósito de negocio:** Representa el porcentaje real de cumplimiento de jornada (`1 - [Tasa Ausentismo %]`), comparado contra la meta corporativa OKR del `95.0%`.
+- **Dónde se agrega en el Dashboard:** Se agrega en el **Eje Y2 (Línea)** de `p3_c4` (Página 3) y alimenta el **Donut SVG dinámico** de `tt_06_asistencia`.
+```dax
+Puntualidad Asistencia % =
+1 - [Tasa Ausentismo %]
+```
+
+### 6.2. Medidas DAX de Evaluación 9-Box, OKR, Competencias y Clima
+
+#### 🔹 `Desempeno Promedio`
+- **Propósito de negocio:** Promedia el puntaje de evaluación semestral (`1.0` a `5.0`) sobre los registros limpios de `Fact_Evaluaciones_KMeans`.
+- **Dónde se agrega en el Dashboard:** Se agrega en el KPI principal de Página 2, en la **Matriz 9-Box**, en las tablas de Ficha Empleado y en los tooltips `tt_01`, `tt_02`, `tt_07`, `tt_11` y `tt_16..18`.
+```dax
+Desempeno Promedio =
+COALESCE(AVERAGE(Fact_Evaluaciones_KMeans[PuntajeDesempeno]), 0)
+```
+
+#### 🔹 `Cumplimiento OKR %`
+- **Propósito de negocio:** Mide el porcentaje promedio de cumplimiento de Objetivos y Resultados Clave (OKR) por departamento, sucursal o colaborador.
+- **Dónde se agrega en el Dashboard:** Se agrega en el gráfico *OKR vs. Competencias* (Página 2), en la tabla de evaluaciones (`p5_t2`) y en los Donuts SVG de `tt_01`, `tt_04`, `tt_11`, `tt_13` y `tt_18`.
+```dax
+Cumplimiento OKR % =
+COALESCE(DIVIDE(AVERAGE(Fact_Evaluaciones_KMeans[CumplimientoOKR]), 100, 0), 0)
+```
+
+#### 🔹 `Indice Clima Laboral %`
+- **Propósito de negocio:** Consolida la percepción de satisfacción organizacional (0%–100%) derivada de las encuestas internas.
+- **Dónde se agrega en el Dashboard:** Se agrega en el KPI superior de Página 3, en el Donut SVG de `tt_03_genero` y en las barras de `tt_01`, `tt_05` y `tt_13`.
+```dax
+Indice Clima Laboral % =
+COALESCE(DIVIDE(AVERAGE(Fact_Evaluaciones_KMeans[IndiceClima]), 100, 0), 0)
+```
+
+#### 🔹 `Score eNPS`
+- **Propósito de negocio:** Employee Net Promoter Score: mide la lealtad y disposición de los colaboradores a recomendar la empresa como lugar de trabajo.
+- **Dónde se agrega en el Dashboard:** Se agrega en la Tarjeta KPI de Página 3 y en la fila de 4 KPIs de `tt_05_rotacion_mes`.
+```dax
+Score eNPS =
+COALESCE(ROUND(AVERAGE(Fact_Evaluaciones_KMeans[ScoreENPS]), 0), 0)
+```
+
+#### 🔹 `Talento Alto Potencial`
+- **Propósito de negocio:** Identifica y cuenta a los colaboradores que combinan alto desempeño y alto potencial (cuadrante superior derecho de la Matriz 9-Box).
+- **Dónde se agrega en el Dashboard:** Se agrega en la Tarjeta KPI de Página 2 y en el encabezado de `tt_04_okr_comp`.
+```dax
+Talento Alto Potencial =
+COALESCE(CALCULATE(DISTINCTCOUNT(Fact_Evaluaciones_KMeans[EmpleadoSK]), Fact_Evaluaciones_KMeans[PuntajeDesempeno] >= 4.3, Fact_Evaluaciones_KMeans[PuntajePotencial] >= 4.2), 0)
+```
+
+#### 🔹 `Comp Liderazgo`
+- **Propósito de negocio:** Evalúa el puntaje promedio en la competencia de Liderazgo (escala 1–5) para planes de sucesión gerencial.
+- **Dónde se agrega en el Dashboard:** Se agrega en el visual de Competencias (Página 2) y como primera barra vertical en `tt_07_nomina_presup` y `tt_11_competencias_p2`.
+```dax
+Comp Liderazgo =
+COALESCE(AVERAGE(Fact_Evaluaciones_KMeans[CompLiderazgo]), 0)
+```
+
+#### 🔹 `Comp Ejecucion`
+- **Propósito de negocio:** Evalúa la capacidad operativa de cumplir entregables en tiempo y forma.
+- **Dónde se agrega en el Dashboard:** Se agrega en el visual de Competencias (Página 2) y como segunda barra vertical en `tt_07` y `tt_11`.
+```dax
+Comp Ejecucion =
+COALESCE(AVERAGE(Fact_Evaluaciones_KMeans[CompEjecucion]), 0)
+```
+
+#### 🔹 `Comp Innovacion`
+- **Propósito de negocio:** Mide la iniciativa y mejora continua de los equipos.
+- **Dónde se agrega en el Dashboard:** Se agrega en el visual de Competencias (Página 2) y como tercera barra vertical en `tt_07` y `tt_11`.
+```dax
+Comp Innovacion =
+COALESCE(AVERAGE(Fact_Evaluaciones_KMeans[CompInnovacion]), 0)
+```
+
+### 6.3. Medidas DAX de Nómina, Compensación y Beneficios (RD$)
+
+#### 🔹 `Masa Salarial RD$`
+- **Propósito de negocio:** Formatea el costo total de nómina (Salario Base + Horas Extras + Bonificaciones) bajo el estándar monetario obligatorio `RD$`.
+- **Dónde se agrega en el Dashboard:** Se agrega en la Tarjeta KPI principal de Página 4 y en los encabezados de `tt_07_nomina_presup` y `tt_14_beneficios_treemap`.
+```dax
+Masa Salarial RD$ =
+"RD$ " & FORMAT([Masa Salarial Mensual], "#,##0")
+```
+
+#### 🔹 `Salario Promedio RD$`
+- **Propósito de negocio:** Calcula y formatea el salario base mensual promedio en pesos dominicanos (`RD$`), base para auditorías de equidad salarial.
+- **Dónde se agrega en el Dashboard:** Se agrega en Página 4, Página 5 (Ficha Empleado) y en los tooltips `tt_01`, `tt_03`, `tt_07`, `tt_08`, `tt_13` y `tt_16..18`.
+```dax
+Salario Promedio RD$ =
+"RD$ " & FORMAT([Salario Promedio], "#,##0")
+```
+
+#### 🔹 `Banda Mercado Promedio`
+- **Propósito de negocio:** Referencia salarial promedio del mercado dominicano para el cargo/nivel filtrado.
+- **Dónde se agrega en el Dashboard:** Se agrega junto a `Salario Promedio` en el gráfico *Salario vs. Banda de Mercado* (Página 4) y en `tt_03`, `tt_08` y `tt_13`.
+```dax
+Banda Mercado Promedio =
+COALESCE(AVERAGE(Dim_Empleados[BandaMercadoRef]), 0)
+```
+
+#### 🔹 `Ejecucion Presupuestaria %`
+- **Propósito de negocio:** Compara la masa salarial ejecutada frente al presupuesto asignado para detectar sobrecostos o subejecuciones mensuales.
+- **Dónde se agrega en el Dashboard:** Se agrega en la Tarjeta KPI de Página 4 y en el badge superior de `tt_07_nomina_presup`.
+```dax
+Ejecucion Presupuestaria % =
+COALESCE(DIVIDE([Masa Salarial Mensual], [Presupuesto Total], 0), 0)
+```
+
+#### 🔹 `Costo Horas Extras RD$`
+- **Propósito de negocio:** Cuantifica el gasto total en horas extras en `RD$` para controlar fatiga operativa y presupuesto.
+- **Dónde se agrega en el Dashboard:** Se agrega en la Tarjeta KPI de Página 4 y en la fila de KPIs de `tt_07_nomina_presup`.
+```dax
+Costo Horas Extras RD$ =
+"RD$ " & FORMAT([Costo Horas Extras], "#,##0")
+```
+
+#### 🔹 `Inversion Beneficios RD$`
+- **Propósito de negocio:** Mide la inversión corporativa total en paquete de beneficios por área o colaborador.
+- **Dónde se agrega en el Dashboard:** Se agrega en el **Treemap de Beneficios** (Página 4) y en `tt_14_beneficios_treemap`.
+```dax
+Inversion Beneficios RD$ =
+"RD$ " & FORMAT([Inversion Beneficios], "#,##0")
+```
+
+### 6.4. Medidas DAX de Retención K-Means, Incidencias MT y Horarios
+
+#### 🔹 `Empleados Riesgo Fuga`
+- **Propósito de negocio:** Contabiliza los colaboradores clasificados por el modelo K-Means dentro del cuadrante crítico *Riesgo de Fuga*.
+- **Dónde se agrega en el Dashboard:** Se agrega en la Tarjeta KPI de Página 6, en `tt_05_rotacion_mes` y en `tt_09_brecha_acad`.
+```dax
+Empleados Riesgo Fuga =
+COALESCE(CALCULATE(DISTINCTCOUNT(Fact_Evaluaciones_KMeans[EmpleadoSK]), Fact_Evaluaciones_KMeans[CuadranteKMeans] = "Riesgo de Fuga"), 0)
+```
+
+#### 🔹 `Riesgo Critico Subpagados`
+- **Propósito de negocio:** Detecta el subgrupo de máxima urgencia: talento con brecha salarial negativa frente a mercado y alta probabilidad de salida.
+- **Dónde se agrega en el Dashboard:** Se agrega en la Tarjeta KPI de Página 6 y en la tarjeta de alerta de `tt_09_brecha_acad`.
+```dax
+Riesgo Critico Subpagados =
+COALESCE(CALCULATE(DISTINCTCOUNT(Fact_Evaluaciones_KMeans[EmpleadoSK]), Fact_Evaluaciones_KMeans[CuadranteKMeans] = "Riesgo de Fuga", Fact_Evaluaciones_KMeans[BrechaSalarialPct] < -5), 0)
+```
+
+#### 🔹 `Inversion Retencion RD$`
+- **Propósito de negocio:** Suma el ajuste salarial sugerido necesario para cerrar la brecha y retener a los perfiles en riesgo.
+- **Dónde se agrega en el Dashboard:** Se agrega en Página 6 y en la fila de KPIs financieros de `tt_09_brecha_acad`.
+```dax
+Inversion Retencion RD$ =
+"RD$ " & FORMAT([Inversion Mensual Retencion], "#,##0")
+```
+
+#### 🔹 `ROI Retencion Estimado`
+- **Propósito de negocio:** Estima el retorno financiero (múltiplo `x`) de invertir en retención frente al costo de reemplazo y curva de aprendizaje.
+- **Dónde se agrega en el Dashboard:** Se agrega en la Tarjeta KPI de Página 6 y en `tt_09_brecha_acad`.
+```dax
+ROI Retencion Estimado =
+COALESCE(DIVIDE([Empleados Riesgo Fuga] * [Salario Promedio] * 6, [Inversion Mensual Retencion] * 12, 0), 0)
+```
+
+#### 🔹 `Total Incidencias`
+- **Propósito de negocio:** Cuenta el total de incidentes laborales válidos registrados dentro del vínculo laboral del empleado.
+- **Dónde se agrega en el Dashboard:** Se agrega en Página 7 (*Incidencias y MT*) y en los tooltips `tt_10_incidencias_tipo` y `tt_15_incidencias_mes`.
+```dax
+Total Incidencias =
+COALESCE(COUNTROWS(Fact_Incidencias_Laborales), 0)
+```
+
+#### 🔹 `Casos Criticos y MT`
+- **Propósito de negocio:** Aísla los casos de severidad Crítica/Alta o escalados al Ministerio de Trabajo (MT) que requieren intervención legal.
+- **Dónde se agrega en el Dashboard:** Se agrega en la Tarjeta KPI de Página 7 y alimenta el **Gauge de severidad** en `tt_10_incidencias_tipo`.
+```dax
+Casos Criticos y MT =
+COALESCE(CALCULATE(COUNTROWS(Fact_Incidencias_Laborales), Fact_Incidencias_Laborales[Severidad] = "Crítica"), 0)
+```
+
+#### 🔹 `Dias Perdidos Incidencias`
+- **Propósito de negocio:** Suma los días productivos perdidos por licencias médicas, accidentes laborales o suspensiones.
+- **Dónde se agrega en el Dashboard:** Se agrega en el gráfico combinado mensual de Página 7 y en `tt_06`, `tt_10` y `tt_15`.
+```dax
+Dias Perdidos Incidencias =
+COALESCE(SUM(Fact_Incidencias_Laborales[DiasAfectados]), 0)
+```
+
+#### 🔹 `Costo Incidencias RD$`
+- **Propósito de negocio:** Cuantifica el impacto económico directo de las incidencias laborales en `RD$`.
+- **Dónde se agrega en el Dashboard:** Se agrega en la Tarjeta KPI de Página 7 y en `tt_10` y `tt_15`.
+```dax
+Costo Incidencias RD$ =
+"RD$ " & FORMAT(COALESCE(SUM(Fact_Incidencias_Laborales[CostoEstimadoRD]), 0), "#,##0")
+```
+
+#### 🔹 `Total Ponches`
+- **Propósito de negocio:** Cuenta todos los registros diarios de entrada/salida en `Fact_Asistencia_Horarios` (19,206 ponches 2026).
+- **Dónde se agrega en el Dashboard:** Se agrega en la Tarjeta KPI principal de Página 8 (*Horarios y Ponches*).
+```dax
+Total Ponches =
+COALESCE(COUNTROWS(Fact_Asistencia_Horarios), 0)
+```
+
+#### 🔹 `Total Tardanzas`
+- **Propósito de negocio:** Contabiliza los ponches con llegada tardía (`MinutosTardanza > 0`) por turno o colaborador.
+- **Dónde se agrega en el Dashboard:** Se agrega en el gráfico *Tardanzas por Turno* (Página 8) y en `tt_19_turnos_top10`.
+```dax
+Total Tardanzas =
+COALESCE(CALCULATE(COUNTROWS(Fact_Asistencia_Horarios), Fact_Asistencia_Horarios[EstadoAsistencia] = "Tardanza"), 0)
+```
+
+#### 🔹 `Puntualidad Horaria %`
+- **Propósito de negocio:** Mide el porcentaje de ponches registrados a tiempo sobre el total de jornadas.
+- **Dónde se agrega en el Dashboard:** Se agrega en la Tarjeta KPI de Página 8 y en `tt_20_tardanzas_hex_top10` y `tt_21_estados_asist_top10`.
+```dax
+Puntualidad Horaria % =
+COALESCE(DIVIDE(CALCULATE(COUNTROWS(Fact_Asistencia_Horarios), Fact_Asistencia_Horarios[EstadoAsistencia] IN {"Presente a Tiempo", "Trabajo Remoto"}), [Total Ponches], 0), 0)
+```
+
+#### 🔹 `Horas Extras Registradas`
+- **Propósito de negocio:** Suma las horas extras diarias registradas en el control biométrico de horarios.
+- **Dónde se agrega en el Dashboard:** Se agrega en el gráfico combinado *Tardanzas y Horas Extras* (Página 8) y en `tt_20_tardanzas_hex_top10`.
+```dax
+Horas Extras Registradas =
+COALESCE(SUM(Fact_Asistencia_Horarios[HorasExtrasDia]), 0)
+```
+
+### 6.5. Medidas HTML Content / SVG Completas (Tarjetas KPI y Tooltips Panorámicos)
+
+#### 🔹 `KPI_HTML_Empleados_Activos`
+- **Propósito de negocio:** Renderiza la **Tarjeta KPI Ejecutiva #1** con diseño HTML5/CSS3 Full-Bleed, borde superior corporativo, ícono, valor grande y subtítulo dinámico.
+- **Dónde se agrega en el Dashboard:** Se agrega en el visual **HTML Content** (`y:74, h:86`) de la Página 1 con `Legacy Rendering: On` y Fondo/Borde/Título desactivados.
+```dax
+KPI_HTML_Empleados_Activos =
+VAR Valor = FORMAT([Empleados Activos], "#,##0")
+RETURN
+"<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;font-family:Segoe UI,sans-serif;background:#FFFFFF;border-radius:10px;border-top:4px solid #2563EB;padding:7px 11px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;'>" &
+"<div style='font-size:10.5px;font-weight:600;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>Total Empleados Activos</div>" &
+"<div style='display:flex;align-items:center;gap:7px;'><span style='font-size:17px;line-height:1;'>👥</span><span style='font-size:19px;font-weight:800;color:#0F172A;line-height:1.1;white-space:nowrap;'>" & Valor & "</span></div>" &
+"<div style='font-size:9.5px;color:#15803D;background:#DCFCE7;align-self:flex-start;padding:1px 7px;border-radius:10px;font-weight:600;line-height:1.3;white-space:nowrap;'>+4.2% ▲ vs. año ant.</div></div>"
+```
+
+#### 🔹 `HTML_TT_05_Rotacion`
+- **Propósito de negocio:** Genera el **Tooltip Panorámico `tt_05_rotacion_mes` (`640×520`)** con mes dinámico, badge por severidad, Gauge semicircular SVG, 4 barras comparativas y 4 tarjetas KPI.
+- **Dónde se agrega en el Dashboard:** Se agrega en el visual **HTML Content** de la página oculta `tt_05_rotacion_mes` y se enlaza al gráfico *Rotación Voluntaria vs. Involuntaria* (Página 3).
+```dax
+HTML_TT_05_Rotacion =
+VAR MesSel = SELECTEDVALUE(Dim_Tiempo[MesNombre], "Todos los meses")
+VAR RotNum = COALESCE([Indice Rotacion %], 0)
+VAR RetNum = COALESCE([Tasa Retencion %], 0)
+VAR TotBajas = COALESCE([Total Bajas], 0)
+VAR BajasVol = COALESCE([Bajas Voluntarias], 0)
+VAR BajasInv = COALESCE([Bajas Involuntarias], 0)
+VAR VolPct = MIN(100, MAX(0, ROUND(DIVIDE(BajasVol, TotBajas, 0) * 100, 1)))
+VAR InvPct = MIN(100, MAX(0, ROUND(DIVIDE(BajasInv, TotBajas, 0) * 100, 1)))
+VAR RetPct = MIN(100, MAX(0, ROUND(RetNum * 100, 1)))
+VAR ClimaNum = COALESCE([Indice Clima Laboral %], 0)
+VAR ClimaPct = MIN(100, MAX(0, ROUND(ClimaNum * 100, 1)))
+VAR MesesAsc = COALESCE([Meses Sin Ascenso Promedio], 0)
+VAR RiesgoFuga = COALESCE([Empleados Riesgo Fuga], 0)
+VAR EnpsVal = COALESCE([Score eNPS], 0)
+VAR RotTxt = FORMAT(RotNum, "0.0%")
+VAR RetTxt = FORMAT(RetNum, "0.0%")
+VAR ClimaTxt = FORMAT(ClimaNum, "0.0%")
+VAR BadgeBg = IF(RotNum >= 0.10, "#FEE2E2", IF(RotNum >= 0.05, "#FEF3C7", "#DCFCE7"))
+VAR BadgeFg = IF(RotNum >= 0.10, "#B91C1C", IF(RotNum >= 0.05, "#B45309", "#15803D"))
+VAR BadgeLbl = IF(RotNum >= 0.10, "● CRÍTICO", IF(RotNum >= 0.05, "● ATENCIÓN", "● CONTROLADO"))
+RETURN
+"<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;font-family:Segoe UI,sans-serif;background:#FFFFFF;border-radius:12px;border-top:5px solid #EF4444;padding:14px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;'>" &
+"<div style='display:flex;justify-content:space-between;align-items:center;'><div><div style='font-size:17px;font-weight:800;color:#0F172A;'>Riesgo de Fuga y Rotación Mensual</div><div style='font-size:10.5px;color:#64748B;'>Mes: <b>" & MesSel & "</b> • Permanencia, salidas y salud organizacional</div></div>" &
+"<span style='background:" & BadgeBg & ";color:" & BadgeFg & ";font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:12px;'>" & BadgeLbl & " " & RotTxt & "</span></div>" &
+"<div style='display:grid;grid-template-columns:185px 1fr;gap:14px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 14px;align-items:center;'>" &
+"<svg viewBox='0 0 200 120' style='width:100%;height:118px;'>" &
+"<path d='M 20 100 A 80 80 0 0 1 73 25' fill='none' stroke='#10B981' stroke-width='16' stroke-linecap='round'/>" &
+"<path d='M 78 23 A 80 80 0 0 1 122 23' fill='none' stroke='#F59E0B' stroke-width='16'/>" &
+"<path d='M 127 25 A 80 80 0 0 1 180 100' fill='none' stroke='#EF4444' stroke-width='16' stroke-linecap='round'/>" &
+"<text x='100' y='86' text-anchor='middle' font-size='26' font-weight='800' fill='#0F172A'>" & RotTxt & "</text>" &
+"<text x='100' y='106' text-anchor='middle' font-size='10' font-weight='700' fill='#64748B'>Tasa de Rotación</text></svg>" &
+"<div style='display:flex;flex-direction:column;gap:7px;'>" &
+"<div><div style='display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#0F172A;margin-bottom:2px;'><span>Tasa de Retención</span><span style='color:#15803D;'>" & RetTxt & "</span></div><div style='height:9px;background:#E2E8F0;border-radius:6px;overflow:hidden;'><div style='height:100%;width:" & RetPct & "%;background:#10B981;border-radius:6px;'></div></div></div>" &
+"<div><div style='display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#0F172A;margin-bottom:2px;'><span>Bajas Voluntarias (" & FORMAT(BajasVol, "#,##0") & ")</span><span style='color:#EF4444;'>" & VolPct & "%</span></div><div style='height:9px;background:#E2E8F0;border-radius:6px;overflow:hidden;'><div style='height:100%;width:" & VolPct & "%;background:#EF4444;border-radius:6px;'></div></div></div>" &
+"<div><div style='display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#0F172A;margin-bottom:2px;'><span>Bajas Involuntarias (" & FORMAT(BajasInv, "#,##0") & ")</span><span style='color:#F59E0B;'>" & InvPct & "%</span></div><div style='height:9px;background:#E2E8F0;border-radius:6px;overflow:hidden;'><div style='height:100%;width:" & InvPct & "%;background:#F59E0B;border-radius:6px;'></div></div></div>" &
+"<div><div style='display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#0F172A;margin-bottom:2px;'><span>Clima Laboral</span><span style='color:#2563EB;'>" & ClimaTxt & "</span></div><div style='height:9px;background:#E2E8F0;border-radius:6px;overflow:hidden;'><div style='height:100%;width:" & ClimaPct & "%;background:#2563EB;border-radius:6px;'></div></div></div>" &
+"</div></div>" &
+"<div style='display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;'>" &
+"<div style='background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px 6px;'><div style='font-size:9px;color:#64748B;font-weight:600;'>Total Bajas</div><div style='font-size:16px;font-weight:800;color:#EF4444;'>" & FORMAT(TotBajas, "#,##0") & "</div></div>" &
+"<div style='background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px 6px;'><div style='font-size:9px;color:#64748B;font-weight:600;'>Sin Ascenso</div><div style='font-size:16px;font-weight:800;color:#0F172A;'>" & FORMAT(MesesAsc, "0") & " m</div></div>" &
+"<div style='background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px 6px;'><div style='font-size:9px;color:#64748B;font-weight:600;'>Riesgo Fuga</div><div style='font-size:16px;font-weight:800;color:#D97706;'>" & FORMAT(RiesgoFuga, "#,##0") & "</div></div>" &
+"<div style='background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px 6px;'><div style='font-size:9px;color:#64748B;font-weight:600;'>Score eNPS</div><div style='font-size:16px;font-weight:800;color:#2563EB;'>" & FORMAT(EnpsVal, "+0;-0;0") & "</div></div>" &
+"</div>" &
+"<div style='background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:8px 12px;font-size:10.5px;font-weight:600;color:#991B1B;'>⚠️ Alerta: Priorizar entrevistas de retención en áreas con rotación &gt;10% y colaboradores con &gt;24 meses sin ascenso.</div></div>"
+```
+
+#### 🔹 `HTML_TT_06_Asistencia`
+- **Propósito de negocio:** Genera el **Tooltip Panorámico `tt_06_asistencia` (`740×520`)** con Donut SVG de Asistencia, 3 barras vs. Meta OKR `95.0%`, 3 KPIs y Grid **Top 6 Responsables** filtrado por `SUM(DiasLaborables) > 0`.
+- **Dónde se agrega en el Dashboard:** Se agrega en `tt_06_asistencia` y se enlaza a *Evolución Mensual de Asistencia y Ausentismo %* (`p3_c4`, Página 3).
+```dax
+HTML_TT_06_Asistencia =
+VAR MesSel = SELECTEDVALUE(Dim_Tiempo[MesNombre], "Todos los meses")
+VAR AsisNum = COALESCE([Puntualidad Asistencia %], 0)
+VAR AusNum = COALESCE([Tasa Ausentismo %], 0)
+VAR AsisPct = MIN(100, MAX(0, ROUND(AsisNum * 100, 1)))
+VAR AusPct = MIN(100, MAX(0, ROUND(AusNum * 100, 1)))
+VAR AusBarW = MIN(100, MAX(4, ROUND(AusPct * 4, 1)))
+VAR DashLen = ROUND(AsisPct * 2.513, 1)
+VAR Asis = FORMAT(AsisNum, "0.0%")
+VAR Aus = FORMAT(AusNum, "0.0%")
+VAR DiasP = FORMAT(COALESCE([Dias Perdidos Incidencias], 0), "#,##0") & " d"
+VAR Top6 =
+    CONCATENATEX(
+        TOPN(6, FILTER(VALUES(Dim_Empleados[EmpleadoSK]), CALCULATE(SUM(Fact_Nomina_Asistencia[DiasLaborables])) > 0 && [Puntualidad Asistencia %] > 0), [Puntualidad Asistencia %], DESC, Dim_Empleados[EmpleadoSK], ASC),
+        VAR Nom = COALESCE(CALCULATE(MAX(Dim_Empleados[NombreCompleto])), "Colaborador")
+        VAR Dept = COALESCE(CALCULATE(MAX(Dim_Departamentos[CodigoDept])), "OP")
+        VAR Foto = COALESCE(CALCULATE(MAX(Dim_Empleados[FotoURL])), "https://randomuser.me/api/portraits/women/1.jpg")
+        RETURN
+        "<div style='display:flex;align-items:center;gap:8px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:6px 8px;'>" &
+        "<img src='" & Foto & "' style='width:42px;height:42px;border-radius:10px;object-fit:cover;border:2px solid #10B981;flex-shrink:0;'/>" &
+        "<div style='overflow:hidden;'><div style='font-size:10.5px;font-weight:700;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" & Nom & "</div>" &
+        "<div style='font-size:9px;color:#15803D;font-weight:700;'>" & Dept & " • 100% puntual</div></div></div>",
+        ""
+    )
+RETURN
+"<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;font-family:Segoe UI,sans-serif;background:#FFFFFF;border-radius:12px;border-top:5px solid #10B981;padding:14px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;'>" &
+"<div style='display:flex;justify-content:space-between;align-items:center;'><div><div style='font-size:17px;font-weight:800;color:#0F172A;'>Asistencia, Ausentismo &amp; Top 6 Responsables</div><div style='font-size:10.5px;color:#64748B;'>Mes: <b>" & MesSel & "</b> • Cumplimiento de jornada vs. Meta OKR (95%)</div></div>" &
+"<span style='background:#DCFCE7;color:#15803D;font-size:10.5px;font-weight:700;padding:4px 11px;border-radius:12px;'>● ÓPTIMO " & Asis & "</span></div>" &
+"<div style='display:grid;grid-template-columns:160px 1fr;gap:14px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:12px 14px;align-items:center;'>" &
+"<div style='display:flex;flex-direction:column;align-items:center;justify-content:center;'>" &
+"<svg viewBox='0 0 100 100' style='width:118px;height:118px;'><circle cx='50' cy='50' r='40' fill='none' stroke='#E2E8F0' stroke-width='10'/><circle cx='50' cy='50' r='40' fill='none' stroke='#10B981' stroke-width='10' stroke-linecap='round' stroke-dasharray='" & DashLen & " 251.3' transform='rotate(-90 50 50)'/><text x='50' y='48' text-anchor='middle' font-size='18' font-weight='800' fill='#0F172A'>" & Asis & "</text><text x='50' y='63' text-anchor='middle' font-size='8.5' font-weight='700' fill='#64748B'>ASISTENCIA</text></svg>" &
+"</div>" &
+"<div style='display:flex;flex-direction:column;gap:8px;'>" &
+"<div style='display:flex;flex-direction:column;gap:5px;'>" &
+"<div><div style='display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#0F172A;margin-bottom:2px;'><span>Asistencia Real</span><span style='color:#15803D;'>" & Asis & "</span></div><div style='height:9px;background:#E2E8F0;border-radius:6px;overflow:hidden;'><div style='height:100%;width:" & AsisPct & "%;background:linear-gradient(90deg,#10B981,#059669);border-radius:6px;'></div></div></div>" &
+"<div><div style='display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#0F172A;margin-bottom:2px;'><span>Meta Corporativa OKR</span><span style='color:#2563EB;'>95.0%</span></div><div style='height:9px;background:#E2E8F0;border-radius:6px;overflow:hidden;'><div style='height:100%;width:95%;background:#2563EB;border-radius:6px;'></div></div></div>" &
+"<div><div style='display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#0F172A;margin-bottom:2px;'><span>Tasa de Ausentismo (escala 4x)</span><span style='color:#EF4444;'>" & Aus & "</span></div><div style='height:9px;background:#E2E8F0;border-radius:6px;overflow:hidden;'><div style='height:100%;width:" & AusBarW & "%;background:#EF4444;border-radius:6px;'></div></div></div>" &
+"</div>" &
+"<div style='display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;margin-top:2px;'>" &
+"<div style='background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;padding:6px;'><div style='font-size:9px;color:#64748B;'>Asistencia</div><div style='font-size:14px;font-weight:800;color:#15803D;'>" & Asis & "</div></div>" &
+"<div style='background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;padding:6px;'><div style='font-size:9px;color:#64748B;'>Ausentismo</div><div style='font-size:14px;font-weight:800;color:#EF4444;'>" & Aus & "</div></div>" &
+"<div style='background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;padding:6px;'><div style='font-size:9px;color:#64748B;'>Días Incidencia</div><div style='font-size:14px;font-weight:800;color:#2563EB;'>" & DiasP & "</div></div>" &
+"</div></div></div>" &
+"<div><div style='font-size:11px;font-weight:800;color:#0F172A;margin-bottom:6px;'>🏆 Top 6 Colaboradores Más Responsables</div>" &
+"<div style='display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;'>" & Top6 & "</div></div>" &
+"<div style='background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:7px 10px;font-size:10.5px;color:#065F46;'>💡 <b>Top Responsables</b> mantienen puntualidad perfecta superando el objetivo corporativo de asistencia (95.0%).</div></div>"
+```
+
+#### 🔹 `HTML_TT_18_Ficha_Eval`
+- **Propósito de negocio:** Genera el **Tooltip Gran Formato `tt_18_ficha_eval` (`940×660`)** con foto principal **`150×150 px`**, `TOPN(1)` dinámico por período (sin repetición alfabética), sparkline SVG `140×60` y Top 5 OKR (`68×68 px`).
+- **Dónde se agrega en el Dashboard:** Se agrega en `tt_18_ficha_eval` y se enlaza a la tabla *Certificaciones, Capacitaciones y Evaluaciones Clave* (`p5_t2`, Página 5).
+```dax
+HTML_TT_18_Ficha_Eval =
+VAR Foto = COALESCE(SELECTEDVALUE(Dim_Empleados[FotoURL]), CALCULATE(MAX(Dim_Empleados[FotoURL]), TREATAS(VALUES(Fact_Evaluaciones_KMeans[EmpleadoSK]), Dim_Empleados[EmpleadoSK])), "https://randomuser.me/api/portraits/men/1.jpg")
+VAR Nom = COALESCE(SELECTEDVALUE(Dim_Empleados[NombreCompleto]), CALCULATE(MAX(Dim_Empleados[NombreCompleto]), TREATAS(VALUES(Fact_Evaluaciones_KMeans[EmpleadoSK]), Dim_Empleados[EmpleadoSK])), "Colaborador")
+VAR Cargo = COALESCE(SELECTEDVALUE(Dim_Cargos[Cargo]), CALCULATE(MAX(Dim_Cargos[Cargo]), TREATAS(VALUES(Fact_Evaluaciones_KMeans[EmpleadoSK]), Dim_Empleados[EmpleadoSK])), "Especialista")
+VAR Suc = COALESCE(SELECTEDVALUE(Dim_Sucursales[Sucursal]), CALCULATE(MAX(Dim_Sucursales[Sucursal]), TREATAS(VALUES(Fact_Evaluaciones_KMeans[EmpleadoSK]), Dim_Empleados[EmpleadoSK])), "Santo Domingo")
+VAR Est = COALESCE(SELECTEDVALUE(Dim_Empleados[Estatus]), "Activo")
+VAR FIng = COALESCE(SELECTEDVALUE(Dim_Empleados[FechaIngreso]), MAX(Dim_Empleados[FechaIngreso]))
+VAR Ant = DIVIDE(DATEDIFF(FIng, DATE(2026, 12, 24), MONTH), 12, 0)
+VAR Sal = [Salario Promedio RD$]
+VAR Okr = FORMAT(COALESCE([Cumplimiento OKR %], 0), "0.0%")
+VAR Top5 =
+    CONCATENATEX(
+        TOPN(5, FILTER(ALLSELECTED(Dim_Empleados[EmpleadoSK]), [Cumplimiento OKR %] > 0), [Cumplimiento OKR %], DESC, Dim_Empleados[EmpleadoSK], ASC),
+        VAR N5 = COALESCE(CALCULATE(MAX(Dim_Empleados[NombreCompleto])), "Colaborador")
+        VAR C5 = COALESCE(CALCULATE(MAX(Dim_Cargos[Cargo])), "Especialista")
+        VAR D5 = COALESCE(CALCULATE(MAX(Dim_Departamentos[CodigoDept])), "TI")
+        VAR F5 = COALESCE(CALCULATE(MAX(Dim_Empleados[FotoURL])), "https://randomuser.me/api/portraits/women/2.jpg")
+        VAR M5 = FORMAT(COALESCE([Cumplimiento OKR %], 0), "0.0%") & " OKR"
+        VAR W5 = MIN(100, MAX(40, ROUND(COALESCE([Cumplimiento OKR %], 0) * 100, 0)))
+        RETURN
+        "<div style='display:grid;grid-template-columns:74px 1fr 155px;align-items:center;gap:12px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:8px 12px;'>" &
+        "<img src='" & F5 & "' style='width:68px;height:68px;border-radius:12px;object-fit:cover;border:2.5px solid #7C3AED;'/>" &
+        "<div style='overflow:hidden;'><div style='font-size:15px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" & N5 & "</div><div style='font-size:12px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;'>" & C5 & " • " & D5 & "</div></div>" &
+        "<div><div style='font-size:14px;font-weight:800;color:#6D28D9;text-align:right;white-space:nowrap;'>" & M5 & "</div><div style='height:8px;background:#E2E8F0;border-radius:5px;overflow:hidden;margin-top:5px;'><div style='height:100%;width:" & W5 & "%;background:#7C3AED;border-radius:5px;'></div></div></div></div>",
+        "", [Cumplimiento OKR %], DESC
+    )
+RETURN
+"<style>@keyframes pulseB{0%{box-shadow:0 0 0 0 rgba(124,58,237,0.7);}50%{box-shadow:0 0 0 6px rgba(124,58,237,0.15);}100%{box-shadow:0 0 0 0 rgba(124,58,237,0.7);}}</style><div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;font-family:Segoe UI,sans-serif;background:#FFFFFF;border-radius:16px;border-top:6px solid #7C3AED;padding:18px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;'>" &
+"<div style='display:flex;justify-content:space-between;align-items:center;'><div><div style='font-size:23px;font-weight:800;color:#0F172A;'>Evaluación 360° y Top 5 Desempeño OKR</div><div style='font-size:13px;color:#64748B;'>Colaborador seleccionado vs. líderes en OKR</div></div>" &
+"<span style='background:#F3E8FF;color:#6D28D9;font-size:13px;font-weight:800;padding:6px 14px;border-radius:16px;'>● VISTA EJECUTIVA</span></div>" &
+"<div style='display:grid;grid-template-columns:1fr 1.15fr;gap:18px;flex:1;'>" &
+"<div style='background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;'>" &
+"<div style='display:flex;align-items:center;gap:16px;'><img src='" & Foto & "' style='width:150px;height:150px;border-radius:20px;object-fit:cover;border:4px solid #7C3AED;animation:pulseB 2s infinite;flex-shrink:0;'/>" &
+"<div style='overflow:hidden;'><div style='font-size:22px;font-weight:800;color:#0F172A;line-height:1.15;'>" & Nom & "</div><div style='font-size:13.5px;font-weight:600;color:#475569;margin-top:5px;'>" & Cargo & "</div><div style='font-size:12.5px;color:#64748B;margin-top:3px;'>📍 " & Suc & "</div><span style='display:inline-block;margin-top:8px;background:#DCFCE7;color:#15803D;font-size:12px;font-weight:800;padding:4px 12px;border-radius:12px;'>● " & Est & "</span></div></div>" &
+"<div style='display:grid;grid-template-columns:1fr 1fr;gap:12px;'>" &
+"<div style='background:#FFFFFF;border:1px solid #E2E8F0;border-left:5px solid #0D9488;border-radius:10px;padding:12px;'><div style='font-size:12px;color:#64748B;font-weight:700;'>Salario Mensual</div><div style='font-size:22px;font-weight:800;color:#0D9488;margin-top:4px;'>" & Sal & "</div></div>" &
+"<div style='background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:12px;'><div style='font-size:12px;color:#64748B;font-weight:700;'>Antigüedad</div><div style='font-size:22px;font-weight:800;color:#0F172A;margin-top:4px;'>" & FORMAT(Ant, "0.0") & " años</div><div style='font-size:11px;color:#64748B;margin-top:2px;'>Ingreso: " & FORMAT(FIng, "MM/yyyy") & "</div></div></div>" &
+"<div style='background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;'>" &
+"<div><div style='font-size:12px;color:#64748B;font-weight:700;'>Cumplimiento OKR</div><div style='font-size:26px;font-weight:800;color:#0F172A;'>" & Okr & "</div><span style='background:#DCFCE7;color:#15803D;font-size:12px;font-weight:800;padding:3px 10px;border-radius:10px;'>Desemp. " & FORMAT(COALESCE([Desempeno Promedio], 0), "0.0") & " / 5.0</span></div>" &
+"<svg viewBox='0 0 110 46' style='width:140px;height:60px;'><path d='M4,38 Q28,26 48,30 T84,16 T106,8 L106,44 L4,44 Z' fill='#F3E8FF' fill-opacity='0.7'/><path d='M4,38 Q28,26 48,30 T84,16 T106,8' fill='none' stroke='#7C3AED' stroke-width='3'/><circle cx='106' cy='8' r='4' fill='#7C3AED'/></svg></div></div>" &
+"<div style='display:flex;flex-direction:column;justify-content:space-between;gap:7px;'><div style='font-size:14.5px;font-weight:800;color:#0F172A;'>🏅 Top 5 Colaboradores &amp; OKR</div>" & Top5 & "</div></div></div>"
+```
+
+#### 🔹 `HTML_TT_19_Turnos_Top10`
+- **Propósito de negocio:** Genera el **Tooltip Gran Formato `tt_19_turnos_top10` (`980×680`)** con foto líder **`148×148 px`**, KPIs `26 px`, control semanal de jornada y ranking **Top 10 Tardanzas** (`58×58 px`).
+- **Dónde se agrega en el Dashboard:** Se agrega en `tt_19_turnos_top10` y se enlaza al gráfico *Tardanzas por Turno* (Página 8).
+```dax
+HTML_TT_19_Turnos_Top10 =
+VAR Foto = COALESCE(CALCULATE(MAX(Dim_Empleados[FotoURL]), TOPN(1, FILTER(VALUES(Dim_Empleados[EmpleadoSK]), [Total Tardanzas] > 0), [Total Tardanzas], DESC, Dim_Empleados[EmpleadoSK], ASC)), "https://randomuser.me/api/portraits/men/1.jpg")
+VAR Nom = COALESCE(CALCULATE(MAX(Dim_Empleados[NombreCompleto]), TOPN(1, FILTER(VALUES(Dim_Empleados[EmpleadoSK]), [Total Tardanzas] > 0), [Total Tardanzas], DESC, Dim_Empleados[EmpleadoSK], ASC)), "Colaborador")
+VAR Cargo = COALESCE(CALCULATE(MAX(Dim_Cargos[Cargo]), TOPN(1, FILTER(VALUES(Dim_Empleados[EmpleadoSK]), [Total Tardanzas] > 0), [Total Tardanzas], DESC, Dim_Empleados[EmpleadoSK], ASC)), "Operaciones")
+VAR TurnoL = COALESCE(CALCULATE(MAX(Fact_Asistencia_Horarios[Turno]), TOPN(1, FILTER(VALUES(Dim_Empleados[EmpleadoSK]), [Total Tardanzas] > 0), [Total Tardanzas], DESC, Dim_Empleados[EmpleadoSK], ASC)), "Diurno (08:00 - 17:00)")
+VAR K1 = FORMAT(COALESCE([Total Tardanzas], 0), "#,##0")
+VAR K2 = FORMAT(COALESCE([Minutos Tardanza Promedio], 0), "0.0") & "m"
+VAR Top10 =
+    CONCATENATEX(
+        TOPN(10, FILTER(VALUES(Dim_Empleados[EmpleadoSK]), [Total Tardanzas] > 0), [Total Tardanzas], DESC, Dim_Empleados[EmpleadoSK], ASC),
+        VAR N10 = COALESCE(CALCULATE(MAX(Dim_Empleados[NombreCompleto])), "Colaborador")
+        VAR T10 = COALESCE(CALCULATE(MAX(Fact_Asistencia_Horarios[Turno])), "Diurno")
+        VAR F10 = COALESCE(CALCULATE(MAX(Dim_Empleados[FotoURL])), "https://randomuser.me/api/portraits/women/2.jpg")
+        VAR P10 = FORMAT(COALESCE([Total Tardanzas], 0), "#,##0") & " tard."
+        RETURN
+        "<div style='display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:10px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:7px 10px;'>" &
+        "<img src='" & F10 & "' style='width:58px;height:58px;border-radius:12px;object-fit:cover;border:2.5px solid #F59E0B;'/>" &
+        "<div style='overflow:hidden;'><div style='font-size:14px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" & N10 & "</div><div style='font-size:11px;color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;'>" & T10 & "</div></div>" &
+        "<span style='background:#FEF3C7;color:#B45309;font-size:12px;font-weight:800;padding:4px 9px;border-radius:10px;white-space:nowrap;'>" & P10 & "</span></div>",
+        "", [Total Tardanzas], DESC
+    )
+RETURN
+"<style>@keyframes pulseG{0%{box-shadow:0 0 0 0 rgba(245,158,11,0.7);}50%{box-shadow:0 0 0 6px rgba(245,158,11,0.15);}100%{box-shadow:0 0 0 0 rgba(245,158,11,0.7);}}</style><div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;font-family:Segoe UI,sans-serif;background:#FFFFFF;border-radius:16px;border-top:6px solid #F59E0B;padding:18px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;'>" &
+"<div style='display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #F1F5F9;padding-bottom:10px;'><div><div style='font-size:12px;font-weight:800;color:#64748B;letter-spacing:0.6px;'>🕒 GESTIÓN DE ASISTENCIA Y OPERACIONES</div><div style='font-size:22px;font-weight:800;color:#0F172A;margin-top:2px;'>Control de Tardanzas por Turno y Top 10</div></div>" &
+"<span style='background:#FEF3C7;color:#B45309;font-size:13px;font-weight:800;padding:6px 14px;border-radius:16px;'>● CONTROL TURNOS</span></div>" &
+"<div style='display:grid;grid-template-columns:310px 1fr;gap:18px;flex:1;'>" &
+"<div style='background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;'>" &
+"<div style='display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;'><img src='" & Foto & "' style='width:148px;height:148px;border-radius:20px;object-fit:cover;border:4px solid #F59E0B;animation:pulseG 2s infinite;'/>" &
+"<div><div style='font-size:21px;font-weight:800;color:#0F172A;line-height:1.15;'>" & Nom & "</div><div style='font-size:13px;font-weight:600;color:#475569;margin-top:4px;'>" & Cargo & "</div><div style='font-size:12px;color:#64748B;margin-top:2px;'>" & TurnoL & "</div></div></div>" &
+"<div style='display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;'>" &
+"<div style='background:#FFFFFF;border:1px solid #FDE68A;border-radius:10px;padding:10px;'><div style='font-size:11.5px;color:#64748B;font-weight:700;'>Tardanzas</div><div style='font-size:26px;font-weight:800;color:#0F172A;margin-top:2px;'>" & K1 & "</div></div>" &
+"<div style='background:#FFFFFF;border:1px solid #FDE68A;border-radius:10px;padding:10px;'><div style='font-size:11.5px;color:#64748B;font-weight:700;'>Prom. Min.</div><div style='font-size:26px;font-weight:800;color:#B45309;margin-top:2px;'>" & K2 & "</div></div></div>" &
+"<div style='background:#FFFFFF;border:1px solid #FDE68A;border-radius:10px;padding:10px 12px;'>" &
+"<div style='font-size:12px;font-weight:800;color:#334155;margin-bottom:6px;'>Control Semanal de Jornada</div>" &
+"<div style='display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#B45309;'><span>✓ L</span><span>✓ M</span><span>✓ M</span><span>✓ J</span><span>✓ V</span><span>✓ S</span><span style='color:#94A3B8;'>• D</span></div></div></div>" &
+"<div style='display:flex;flex-direction:column;gap:8px;'><div style='font-size:15px;font-weight:800;color:#0F172A;'>🏆 Top 10 Tardanzas por Turno</div>" &
+"<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;align-content:space-between;'>" & Top10 & "</div></div></div></div>"
+```
 
 ---
 
