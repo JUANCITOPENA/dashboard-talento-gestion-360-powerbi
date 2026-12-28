@@ -1,6 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
   "pageOrder": [
+    "pag_portada",
     "pag_resumen",
     "pag_evaluacion",
     "pag_clima",
@@ -32,5 +33,5 @@
     "tt_20_tardanzas_hex_top10",
     "tt_21_estados_asist_top10"
   ],
-  "activePageName": "pag_resumen"
+  "activePageName": "pag_portada"
 }
