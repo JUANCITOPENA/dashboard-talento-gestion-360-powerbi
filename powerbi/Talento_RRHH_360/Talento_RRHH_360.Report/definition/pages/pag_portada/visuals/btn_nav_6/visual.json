@@ -2,8 +2,8 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "btn_nav_6",
   "position": {
-    "x": 472,
-    "y": 544,
+    "x": 269.07849829351534,
+    "y": 509.89761092150172,
     "z": 205,
     "height": 62,
     "width": 204,
@@ -64,13 +64,6 @@
               "expr": {
                 "Literal": {
                   "Value": "1.5D"
-                }
-              }
-            },
-            "roundEdge": {
-              "expr": {
-                "Literal": {
-                  "Value": "10L"
                 }
               }
             }
