@@ -11,6 +11,10 @@
 ![RLS](https://img.shields.io/badge/Seguridad-4%20Roles%20RLS%20Din%C3%A1micos-1E3A8A?style=for-the-badge)
 ![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions%20%26%20Fabric-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 
+### 🌐 [🚀 VER DASHBOARD INTERACTIVO EN VIVO (POWER BI WEB)](https://app.powerbi.com/view?r=eyJrIjoiZDY2OWE2ZWYtNDZmOC00ZDcwLTljODctMjdlYjBhZTIyNDg3IiwidCI6IjMwOTE4NjllLTFiNWMtNDlhNy1iZWQwLTA1ODJiMjBlYzg0NSIsImMiOjJ9)
+
+[![Ver Dashboard en Vivo](https://img.shields.io/badge/%F0%9F%9A%80_ABRIR_DASHBOARD_EN_VIVO-Power_BI_Service_(P%C3%BAblico)-10B981?style=for-the-badge&logo=powerbi&logoColor=white)](https://app.powerbi.com/view?r=eyJrIjoiZDY2OWE2ZWYtNDZmOC00ZDcwLTljODctMjdlYjBhZTIyNDg3IiwidCI6IjMwOTE4NjllLTFiNWMtNDlhNy1iZWQwLTA1ODJiMjBlYzg0NSIsImMiOjJ9)
+
 > **Manual Técnico y de Negocio Paso a Paso (Desde Cero hasta Producción)**  
 > Cada página, cada gráfico, cada uno de los **21 tooltips HTML/SVG**, cada bloque de **medidas DAX**, el **Data Warehouse ACID (0 incongruencias)**, los **4 roles RLS** y las **decisiones gerenciales** explicadas en detalle para **República Dominicana (`RD$` y Ley 139-97)**.
 
