@@ -29,8 +29,3 @@ ref table LocalDateTable_88571b6a-62c2-43ef-bd75-5b718fe9085d
 ref table Fact_Incidencias_Laborales
 ref table Fact_Asistencia_Horarios
 
-ref role RLS_Corporativo_Global
-ref role RLS_Gerente_Sucursal
-ref role RLS_Gerente_Departamento
-ref role RLS_Autoservicio_Empleado
-

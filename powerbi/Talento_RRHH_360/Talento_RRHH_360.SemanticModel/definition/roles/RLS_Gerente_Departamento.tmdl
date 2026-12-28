@@ -1,7 +1,0 @@
-role RLS_Gerente_Departamento
-	modelPermission: read
-
-	tablePermission Dim_Departamentos = TRUE()
-
-	annotation PBI_Id = b2e762cd9f4b43ca9e0379aafa4c6347
-

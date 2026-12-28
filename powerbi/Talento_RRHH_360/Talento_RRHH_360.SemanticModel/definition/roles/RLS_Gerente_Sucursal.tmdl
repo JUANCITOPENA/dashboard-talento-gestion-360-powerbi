@@ -1,7 +1,0 @@
-role RLS_Gerente_Sucursal
-	modelPermission: read
-
-	tablePermission Dim_Sucursales = TRUE()
-
-	annotation PBI_Id = a4df6c28cda54897a443204666d6b29a
-

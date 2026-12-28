@@ -328,19 +328,28 @@ table _Medidas_DAX
 		lineageTag: 68eb28a6-4762-4bb3-bf82-39d953dc9469
 
 	measure Ficha_Empleado_HTML =
-			VAR Foto = COALESCE(SELECTEDVALUE(Dim_Empleados[FotoURL]), MAX(Dim_Empleados[FotoURL]), "https://randomuser.me/api/portraits/men/1.jpg")
-			VAR Nombre = COALESCE(SELECTEDVALUE(Dim_Empleados[NombreCompleto]), MAX(Dim_Empleados[NombreCompleto]))
-			VAR EmpID = COALESCE(SELECTEDVALUE(Dim_Empleados[EmpleadoID]), MAX(Dim_Empleados[EmpleadoID]))
-			VAR Cargo = COALESCE(SELECTEDVALUE(Dim_Cargos[Cargo]), MAX(Dim_Cargos[Cargo]))
-			VAR Dept = COALESCE(SELECTEDVALUE(Dim_Departamentos[Departamento]), MAX(Dim_Departamentos[Departamento]))
-			VAR Estatus = COALESCE(SELECTEDVALUE(Dim_Empleados[Estatus]), MAX(Dim_Empleados[Estatus]), "Activo")
-			VAR FIng = COALESCE(SELECTEDVALUE(Dim_Empleados[FechaIngreso]), MAX(Dim_Empleados[FechaIngreso]))
+			VAR EmpSK =
+			    IF(
+			        HASONEVALUE(Dim_Empleados[EmpleadoSK]),
+			        SELECTEDVALUE(Dim_Empleados[EmpleadoSK]),
+			        CALCULATE(
+			            MAX(Dim_Empleados[EmpleadoSK]),
+			            TOPN(1, FILTER(VALUES(Dim_Empleados[EmpleadoSK]), [Desempeno Promedio] > 0), [Desempeno Promedio], DESC, [Salario Promedio], DESC, Dim_Empleados[EmpleadoSK], ASC)
+			        )
+			    )
+			VAR Foto = COALESCE(CALCULATE(MAX(Dim_Empleados[FotoURL]), Dim_Empleados[EmpleadoSK] = EmpSK), "https://randomuser.me/api/portraits/men/1.jpg")
+			VAR Nombre = COALESCE(CALCULATE(MAX(Dim_Empleados[NombreCompleto]), Dim_Empleados[EmpleadoSK] = EmpSK), "Colaborador")
+			VAR EmpID = COALESCE(CALCULATE(MAX(Dim_Empleados[EmpleadoID]), Dim_Empleados[EmpleadoSK] = EmpSK), "EMP-0000")
+			VAR Cargo = COALESCE(CALCULATE(MAX(Dim_Cargos[Cargo]), CROSSFILTER(Dim_Empleados[CargoID], Dim_Cargos[CargoID], BOTH), Dim_Empleados[EmpleadoSK] = EmpSK), "Especialista")
+			VAR Dept = COALESCE(CALCULATE(MAX(Dim_Departamentos[Departamento]), CROSSFILTER(Dim_Empleados[DepartamentoID], Dim_Departamentos[DepartamentoID], BOTH), Dim_Empleados[EmpleadoSK] = EmpSK), "Corporativo")
+			VAR Estatus = COALESCE(CALCULATE(MAX(Dim_Empleados[Estatus]), Dim_Empleados[EmpleadoSK] = EmpSK), "Activo")
+			VAR FIng = CALCULATE(MAX(Dim_Empleados[FechaIngreso]), Dim_Empleados[EmpleadoSK] = EmpSK)
 			VAR AntAnios = DIVIDE(DATEDIFF(FIng, DATE(2026, 12, 24), MONTH), 12, 0)
-			VAR Mod = COALESCE(SELECTEDVALUE(Dim_Empleados[Modalidad]), MAX(Dim_Empleados[Modalidad]))
-			VAR Acad = COALESCE(SELECTEDVALUE(Dim_Empleados[NivelAcademico]), MAX(Dim_Empleados[NivelAcademico]))
-			VAR Correo = COALESCE(SELECTEDVALUE(Dim_Empleados[CorreoCorporativo]), MAX(Dim_Empleados[CorreoCorporativo]))
-			VAR Suc = COALESCE(SELECTEDVALUE(Dim_Sucursales[Sucursal]), MAX(Dim_Sucursales[Sucursal]))
-			VAR Cuad = COALESCE(MAX(Fact_Evaluaciones_KMeans[CuadranteKMeans]), "Estrella / Top Talento")
+			VAR Mod = COALESCE(CALCULATE(MAX(Dim_Empleados[Modalidad]), Dim_Empleados[EmpleadoSK] = EmpSK), "Presencial")
+			VAR Acad = COALESCE(CALCULATE(MAX(Dim_Empleados[NivelAcademico]), Dim_Empleados[EmpleadoSK] = EmpSK), "Grado Universitario")
+			VAR Correo = COALESCE(CALCULATE(MAX(Dim_Empleados[CorreoCorporativo]), Dim_Empleados[EmpleadoSK] = EmpSK), "")
+			VAR Suc = COALESCE(CALCULATE(MAX(Dim_Sucursales[Sucursal]), CROSSFILTER(Dim_Empleados[SucursalID], Dim_Sucursales[SucursalID], BOTH), Dim_Empleados[EmpleadoSK] = EmpSK), "Santo Domingo")
+			VAR Cuad = COALESCE(CALCULATE(MAX(Fact_Evaluaciones_KMeans[CuadranteKMeans]), Dim_Empleados[EmpleadoSK] = EmpSK), "Estrella / Top Talento")
 			VAR EstBg = IF(Estatus = "Activo", "#DCFCE7", "#FEE2E2")
 			VAR EstFg = IF(Estatus = "Activo", "#15803D", "#B91C1C")
 			RETURN
@@ -1545,15 +1554,24 @@ table _Medidas_DAX
 		lineageTag: 3526fde8-9226-4ac5-9d4a-9155c0854ef0
 
 	measure HTML_TT_16_Ficha_Salario =
-			VAR Foto = COALESCE(SELECTEDVALUE(Dim_Empleados[FotoURL]), CALCULATE(MAX(Dim_Empleados[FotoURL]), TOPN(1, VALUES(Dim_Empleados[EmpleadoSK]), [Desempeno Promedio], DESC, Dim_Empleados[EmpleadoSK], ASC)), "https://randomuser.me/api/portraits/men/1.jpg")
-			VAR Nom = COALESCE(SELECTEDVALUE(Dim_Empleados[NombreCompleto]), CALCULATE(MAX(Dim_Empleados[NombreCompleto]), TOPN(1, VALUES(Dim_Empleados[EmpleadoSK]), [Desempeno Promedio], DESC, Dim_Empleados[EmpleadoSK], ASC)), "Colaborador")
-			VAR Cargo = COALESCE(SELECTEDVALUE(Dim_Cargos[Cargo]), CALCULATE(MAX(Dim_Cargos[Cargo]), TOPN(1, VALUES(Dim_Empleados[EmpleadoSK]), [Desempeno Promedio], DESC, Dim_Empleados[EmpleadoSK], ASC)), "Especialista")
-			VAR Suc = COALESCE(SELECTEDVALUE(Dim_Sucursales[Sucursal]), CALCULATE(MAX(Dim_Sucursales[Sucursal]), TOPN(1, VALUES(Dim_Empleados[EmpleadoSK]), [Desempeno Promedio], DESC, Dim_Empleados[EmpleadoSK], ASC)), "Santo Domingo")
-			VAR Est = COALESCE(SELECTEDVALUE(Dim_Empleados[Estatus]), "Activo")
-			VAR FIng = COALESCE(SELECTEDVALUE(Dim_Empleados[FechaIngreso]), MAX(Dim_Empleados[FechaIngreso]))
+			VAR EmpSK =
+			    IF(
+			        HASONEVALUE(Dim_Empleados[EmpleadoSK]),
+			        SELECTEDVALUE(Dim_Empleados[EmpleadoSK]),
+			        CALCULATE(
+			            MAX(Dim_Empleados[EmpleadoSK]),
+			            TOPN(1, FILTER(VALUES(Dim_Empleados[EmpleadoSK]), [Desempeno Promedio] > 0), [Desempeno Promedio], DESC, [Salario Promedio], DESC, Dim_Empleados[EmpleadoSK], ASC)
+			        )
+			    )
+			VAR Foto = COALESCE(CALCULATE(MAX(Dim_Empleados[FotoURL]), Dim_Empleados[EmpleadoSK] = EmpSK), "https://randomuser.me/api/portraits/men/1.jpg")
+			VAR Nom = COALESCE(CALCULATE(MAX(Dim_Empleados[NombreCompleto]), Dim_Empleados[EmpleadoSK] = EmpSK), "Colaborador")
+			VAR Cargo = COALESCE(CALCULATE(MAX(Dim_Cargos[Cargo]), CROSSFILTER(Dim_Empleados[CargoID], Dim_Cargos[CargoID], BOTH), Dim_Empleados[EmpleadoSK] = EmpSK), "Especialista")
+			VAR Suc = COALESCE(CALCULATE(MAX(Dim_Sucursales[Sucursal]), CROSSFILTER(Dim_Empleados[SucursalID], Dim_Sucursales[SucursalID], BOTH), Dim_Empleados[EmpleadoSK] = EmpSK), "Santo Domingo")
+			VAR Est = COALESCE(CALCULATE(MAX(Dim_Empleados[Estatus]), Dim_Empleados[EmpleadoSK] = EmpSK), "Activo")
+			VAR FIng = CALCULATE(MAX(Dim_Empleados[FechaIngreso]), Dim_Empleados[EmpleadoSK] = EmpSK)
 			VAR Ant = DIVIDE(DATEDIFF(FIng, DATE(2026, 12, 24), MONTH), 12, 0)
-			VAR Sal = [Salario Promedio RD$]
-			VAR Okr = FORMAT(COALESCE([Cumplimiento OKR %], 0), "0.0%")
+			VAR Sal = CALCULATE([Salario Promedio RD$], Dim_Empleados[EmpleadoSK] = EmpSK)
+			VAR Okr = FORMAT(COALESCE(CALCULATE([Cumplimiento OKR %], Dim_Empleados[EmpleadoSK] = EmpSK), 0), "0.0%")
 			VAR Top5 =
 			    CONCATENATEX(
 			        TOPN(5, FILTER(ALLSELECTED(Dim_Empleados[EmpleadoSK]), [Salario Promedio] > 0), [Salario Promedio], DESC, Dim_Empleados[EmpleadoSK], ASC),
@@ -1589,15 +1607,24 @@ table _Medidas_DAX
 		lineageTag: 586430b6-f428-497e-94b8-09811c32f82f
 
 	measure HTML_TT_17_Ficha_Historial =
-			VAR Foto = COALESCE(SELECTEDVALUE(Dim_Empleados[FotoURL]), CALCULATE(MAX(Dim_Empleados[FotoURL]), TREATAS(VALUES(Fact_Historial_Empleado[EmpleadoSK]), Dim_Empleados[EmpleadoSK])), "https://randomuser.me/api/portraits/men/1.jpg")
-			VAR Nom = COALESCE(SELECTEDVALUE(Dim_Empleados[NombreCompleto]), CALCULATE(MAX(Dim_Empleados[NombreCompleto]), TREATAS(VALUES(Fact_Historial_Empleado[EmpleadoSK]), Dim_Empleados[EmpleadoSK])), "Colaborador")
-			VAR Cargo = COALESCE(SELECTEDVALUE(Dim_Cargos[Cargo]), CALCULATE(MAX(Dim_Cargos[Cargo]), TREATAS(VALUES(Fact_Historial_Empleado[EmpleadoSK]), Dim_Empleados[EmpleadoSK])), "Especialista")
-			VAR Suc = COALESCE(SELECTEDVALUE(Dim_Sucursales[Sucursal]), CALCULATE(MAX(Dim_Sucursales[Sucursal]), TREATAS(VALUES(Fact_Historial_Empleado[EmpleadoSK]), Dim_Empleados[EmpleadoSK])), "Santo Domingo")
-			VAR Est = COALESCE(SELECTEDVALUE(Dim_Empleados[Estatus]), "Activo")
-			VAR FIng = COALESCE(SELECTEDVALUE(Dim_Empleados[FechaIngreso]), MAX(Dim_Empleados[FechaIngreso]))
+			VAR EmpSK =
+			    IF(
+			        HASONEVALUE(Dim_Empleados[EmpleadoSK]),
+			        SELECTEDVALUE(Dim_Empleados[EmpleadoSK]),
+			        CALCULATE(
+			            MAX(Dim_Empleados[EmpleadoSK]),
+			            TOPN(1, TREATAS(VALUES(Fact_Historial_Empleado[EmpleadoSK]), Dim_Empleados[EmpleadoSK]), [Desempeno Promedio], DESC, [Salario Promedio], DESC, Dim_Empleados[EmpleadoSK], ASC)
+			        )
+			    )
+			VAR Foto = COALESCE(CALCULATE(MAX(Dim_Empleados[FotoURL]), Dim_Empleados[EmpleadoSK] = EmpSK), "https://randomuser.me/api/portraits/men/1.jpg")
+			VAR Nom = COALESCE(CALCULATE(MAX(Dim_Empleados[NombreCompleto]), Dim_Empleados[EmpleadoSK] = EmpSK), "Colaborador")
+			VAR Cargo = COALESCE(CALCULATE(MAX(Dim_Cargos[Cargo]), CROSSFILTER(Dim_Empleados[CargoID], Dim_Cargos[CargoID], BOTH), Dim_Empleados[EmpleadoSK] = EmpSK), "Especialista")
+			VAR Suc = COALESCE(CALCULATE(MAX(Dim_Sucursales[Sucursal]), CROSSFILTER(Dim_Empleados[SucursalID], Dim_Sucursales[SucursalID], BOTH), Dim_Empleados[EmpleadoSK] = EmpSK), "Santo Domingo")
+			VAR Est = COALESCE(CALCULATE(MAX(Dim_Empleados[Estatus]), Dim_Empleados[EmpleadoSK] = EmpSK), "Activo")
+			VAR FIng = CALCULATE(MAX(Dim_Empleados[FechaIngreso]), Dim_Empleados[EmpleadoSK] = EmpSK)
 			VAR Ant = DIVIDE(DATEDIFF(FIng, DATE(2026, 12, 24), MONTH), 12, 0)
-			VAR Sal = [Salario Promedio RD$]
-			VAR Okr = FORMAT(COALESCE([Cumplimiento OKR %], 0), "0.0%")
+			VAR Sal = CALCULATE([Salario Promedio RD$], Dim_Empleados[EmpleadoSK] = EmpSK)
+			VAR Okr = FORMAT(COALESCE(CALCULATE([Cumplimiento OKR %], Dim_Empleados[EmpleadoSK] = EmpSK), 0), "0.0%")
 			VAR Top5 =
 			    CONCATENATEX(
 			        TOPN(5, FILTER(ALLSELECTED(Dim_Empleados[EmpleadoSK]), [Meses Sin Ascenso Promedio] > 0), [Meses Sin Ascenso Promedio], DESC, Dim_Empleados[EmpleadoSK], ASC),
@@ -1633,15 +1660,24 @@ table _Medidas_DAX
 		lineageTag: 08eb645e-8d71-4606-9b1e-8f529689fbf6
 
 	measure HTML_TT_18_Ficha_Eval =
-			VAR Foto = COALESCE(SELECTEDVALUE(Dim_Empleados[FotoURL]), CALCULATE(MAX(Dim_Empleados[FotoURL]), TREATAS(VALUES(Fact_Evaluaciones_KMeans[EmpleadoSK]), Dim_Empleados[EmpleadoSK])), "https://randomuser.me/api/portraits/men/1.jpg")
-			VAR Nom = COALESCE(SELECTEDVALUE(Dim_Empleados[NombreCompleto]), CALCULATE(MAX(Dim_Empleados[NombreCompleto]), TREATAS(VALUES(Fact_Evaluaciones_KMeans[EmpleadoSK]), Dim_Empleados[EmpleadoSK])), "Colaborador")
-			VAR Cargo = COALESCE(SELECTEDVALUE(Dim_Cargos[Cargo]), CALCULATE(MAX(Dim_Cargos[Cargo]), TREATAS(VALUES(Fact_Evaluaciones_KMeans[EmpleadoSK]), Dim_Empleados[EmpleadoSK])), "Especialista")
-			VAR Suc = COALESCE(SELECTEDVALUE(Dim_Sucursales[Sucursal]), CALCULATE(MAX(Dim_Sucursales[Sucursal]), TREATAS(VALUES(Fact_Evaluaciones_KMeans[EmpleadoSK]), Dim_Empleados[EmpleadoSK])), "Santo Domingo")
-			VAR Est = COALESCE(SELECTEDVALUE(Dim_Empleados[Estatus]), "Activo")
-			VAR FIng = COALESCE(SELECTEDVALUE(Dim_Empleados[FechaIngreso]), MAX(Dim_Empleados[FechaIngreso]))
+			VAR EmpSK =
+			    IF(
+			        HASONEVALUE(Dim_Empleados[EmpleadoSK]),
+			        SELECTEDVALUE(Dim_Empleados[EmpleadoSK]),
+			        CALCULATE(
+			            MAX(Dim_Empleados[EmpleadoSK]),
+			            TOPN(1, TREATAS(VALUES(Fact_Evaluaciones_KMeans[EmpleadoSK]), Dim_Empleados[EmpleadoSK]), [Desempeno Promedio], DESC, [Salario Promedio], DESC, Dim_Empleados[EmpleadoSK], ASC)
+			        )
+			    )
+			VAR Foto = COALESCE(CALCULATE(MAX(Dim_Empleados[FotoURL]), Dim_Empleados[EmpleadoSK] = EmpSK), "https://randomuser.me/api/portraits/men/1.jpg")
+			VAR Nom = COALESCE(CALCULATE(MAX(Dim_Empleados[NombreCompleto]), Dim_Empleados[EmpleadoSK] = EmpSK), "Colaborador")
+			VAR Cargo = COALESCE(CALCULATE(MAX(Dim_Cargos[Cargo]), CROSSFILTER(Dim_Empleados[CargoID], Dim_Cargos[CargoID], BOTH), Dim_Empleados[EmpleadoSK] = EmpSK), "Especialista")
+			VAR Suc = COALESCE(CALCULATE(MAX(Dim_Sucursales[Sucursal]), CROSSFILTER(Dim_Empleados[SucursalID], Dim_Sucursales[SucursalID], BOTH), Dim_Empleados[EmpleadoSK] = EmpSK), "Santo Domingo")
+			VAR Est = COALESCE(CALCULATE(MAX(Dim_Empleados[Estatus]), Dim_Empleados[EmpleadoSK] = EmpSK), "Activo")
+			VAR FIng = CALCULATE(MAX(Dim_Empleados[FechaIngreso]), Dim_Empleados[EmpleadoSK] = EmpSK)
 			VAR Ant = DIVIDE(DATEDIFF(FIng, DATE(2026, 12, 24), MONTH), 12, 0)
-			VAR Sal = [Salario Promedio RD$]
-			VAR Okr = FORMAT(COALESCE([Cumplimiento OKR %], 0), "0.0%")
+			VAR Sal = CALCULATE([Salario Promedio RD$], Dim_Empleados[EmpleadoSK] = EmpSK)
+			VAR Okr = FORMAT(COALESCE(CALCULATE([Cumplimiento OKR %], Dim_Empleados[EmpleadoSK] = EmpSK), 0), "0.0%")
 			VAR Top5 =
 			    CONCATENATEX(
 			        TOPN(5, FILTER(ALLSELECTED(Dim_Empleados[EmpleadoSK]), [Cumplimiento OKR %] > 0), [Cumplimiento OKR %], DESC, Dim_Empleados[EmpleadoSK], ASC),

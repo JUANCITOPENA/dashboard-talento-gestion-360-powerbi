@@ -10,8 +10,8 @@
       "nodes": [
         {
           "location": {
-            "x": 1526.7516272479604,
-            "y": 0
+            "x": 1650.7516272479606,
+            "y": 5
           },
           "nodeIndex": "_Medidas_DAX",
           "nodeLineageTag": "91ceca75-b680-468c-ae5d-9ca72dc2a764",
@@ -19,12 +19,12 @@
             "height": 1000,
             "width": 234
           },
-          "zIndex": 1
+          "zIndex": 2
         },
         {
           "location": {
-            "x": 1175.7516272479604,
-            "y": 273.74795539153376
+            "x": 1327.7516272479604,
+            "y": 179.74795539153376
           },
           "nodeIndex": "Dim_Cargos",
           "nodeLineageTag": "c5b8622a-951c-46ff-91f5-a6de41d1b303",
@@ -32,7 +32,7 @@
             "height": 254,
             "width": 234
           },
-          "zIndex": 2
+          "zIndex": 3
         },
         {
           "location": {
@@ -45,7 +45,7 @@
             "height": 218,
             "width": 234
           },
-          "zIndex": 3
+          "zIndex": 4
         },
         {
           "location": {
@@ -58,7 +58,7 @@
             "height": 684,
             "width": 234
           },
-          "zIndex": 4
+          "zIndex": 5
         },
         {
           "location": {
@@ -71,7 +71,7 @@
             "height": 240,
             "width": 234
           },
-          "zIndex": 5
+          "zIndex": 6
         },
         {
           "location": {
@@ -84,12 +84,12 @@
             "height": 301,
             "width": 234
           },
-          "zIndex": 6
+          "zIndex": 7
         },
         {
           "location": {
-            "x": 465.40717969991294,
-            "y": 418.42467169421116
+            "x": 491.40717969991294,
+            "y": 279.42467169421116
           },
           "nodeIndex": "Fact_Evaluaciones_KMeans",
           "nodeLineageTag": "8bccacef-379e-461d-8462-7944c8a2207c",
@@ -97,12 +97,12 @@
             "height": 590,
             "width": 234
           },
-          "zIndex": 7
+          "zIndex": 8
         },
         {
           "location": {
-            "x": 1156.5716658812598,
-            "y": 603.94489054648932
+            "x": 1048.5716658812598,
+            "y": 760.94489054648932
           },
           "nodeIndex": "Fact_Historial_Empleado",
           "nodeLineageTag": "f0350a57-1a38-4e45-b6ff-1f6058eab6e2",
@@ -110,7 +110,7 @@
             "height": 264,
             "width": 234
           },
-          "zIndex": 8
+          "zIndex": 9
         },
         {
           "location": {
@@ -123,7 +123,33 @@
             "height": 403,
             "width": 234
           },
-          "zIndex": 9
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 1064.7516272479604,
+            "y": 310.21233584710558
+          },
+          "nodeIndex": "Fact_Asistencia_Horarios",
+          "nodeLineageTag": "196170f8-fdd2-428f-8781-5446635539da",
+          "size": {
+            "height": 404,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1349.7516272479606,
+            "y": 530.21233584710558
+          },
+          "nodeIndex": "Fact_Incidencias_Laborales",
+          "nodeLineageTag": "79ea7700-9bea-4a18-b7ee-aada78b547b1",
+          "size": {
+            "height": 390,
+            "width": 234
+          },
+          "zIndex": 11
         }
       ],
       "name": "Todas las tablas",

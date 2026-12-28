@@ -1,5 +1,0 @@
-role RLS_Corporativo_Global
-	modelPermission: read
-
-	annotation PBI_Id = 49c5742159354284ac2ace8cba5b2c36
-

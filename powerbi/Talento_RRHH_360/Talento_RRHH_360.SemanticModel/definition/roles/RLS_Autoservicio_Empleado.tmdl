@@ -1,7 +1,0 @@
-role RLS_Autoservicio_Empleado
-	modelPermission: read
-
-	tablePermission Dim_Empleados = LOWER(TRIM(Dim_Empleados[CorreoCorporativo])) = LOWER(TRIM(USERPRINCIPALNAME()))
-
-	annotation PBI_Id = 6c724b31113741008aa6c8a2528cd1eb
-
