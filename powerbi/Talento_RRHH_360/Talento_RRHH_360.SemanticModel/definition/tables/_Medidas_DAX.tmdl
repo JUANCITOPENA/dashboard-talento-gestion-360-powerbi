@@ -2019,7 +2019,7 @@ table _Medidas_DAX
 		annotation SummarizationSetBy = Automatic
 
 	measure HTML_Header_Conclusiones =
-			RETURN "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;font-family:Segoe UI,sans-serif;background:linear-gradient(90deg,#0F172A 0%,#1E3A8A 55%,#0F766E 100%);color:#FFFFFF;padding:8px 20px;display:flex;justify-content:space-between;align-items:center;border-radius:10px;border-bottom:3px solid #14B8A6;'>"
+			"<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;font-family:Segoe UI,sans-serif;background:linear-gradient(90deg,#0F172A 0%,#1E3A8A 55%,#0F766E 100%);color:#FFFFFF;padding:8px 20px;display:flex;justify-content:space-between;align-items:center;border-radius:10px;border-bottom:3px solid #14B8A6;'>"
 			& "<div><div style='font-size:17px;font-weight:900;letter-spacing:0.3px;'>📋 CONCLUSIONES EJECUTIVAS, HALLAZGOS Y PLAN DE ACCIÓN INMEDIATA</div>"
 			& "<div style='font-size:11px;color:#CCFBF1;margin-top:2px;'>People Analytics 360° • Storytelling basado en datos reales (2020–2026) • Decisiones P0 / P1 / P2</div></div>"
 			& "<div style='background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);padding:5px 12px;border-radius:99px;font-size:11px;font-weight:800;'>👥 " & FORMAT(COALESCE([Empleados Activos], 0), "#,##0") & " Activos &nbsp;|&nbsp; 🇩🇴 RD$ • Ley 139-97</div></div>"
