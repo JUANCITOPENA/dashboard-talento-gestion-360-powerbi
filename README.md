@@ -36,17 +36,35 @@
 
 ---
 
-## 🧭 1. Introducción, Tipo de Proyecto y Visión de Negocio
+## 🧭 1. Caso de Portafolio: Data Analytics & Data Science en People Analytics y Gestión de Talento 360°
 
-**Talento & Gestión 360°** es una solución **Enterprise Business Intelligence (BI) End-to-End** diseñada para unificar toda la operación de Capital Humano de una corporación multi-sucursal en República Dominicana durante el período **2020–2026**.
+> **Perfil del Proyecto:** Plataforma analítica End-to-End diseñada con estándar de **Data Analyst & Data Scientist Senior** para unificar la operación de Capital Humano de una corporación multi-sucursal en República Dominicana (**2020–2026**, `RD$` y **Ley 139-97**), transformando más de **65,000 registros operativos** en decisiones estratégicas de retención, compensación y cumplimiento laboral.
 
-- **Tipo de Proyecto:** Plataforma BI Corporativa End-to-End (Data Warehouse SQL Server ACID + Excel sincronizado + Modelo Tabular TMDL + Reporte PBIR Modular + Seguridad RLS + Documentación Ejecutiva).
-- **Audiencia:** Dirección General (CEO/CFO), Dirección de Gestión Humana (CHRO), Gerentes de Sucursal, Gerentes de Departamento, Legal/Cumplimiento y Operaciones.
-- **Cifras Maestras Verificadas (Dataset Limpio):**
-  - **2,000** colaboradores históricos (**1,456** vigentes: **1,196** activos + **260** en vacaciones/licencias; **544** bajas).
-  - **72.8%** Retención global • **27.2%** Rotación acumulada • **98.2%** Asistencia real (Ley 139-97).
-  - **3.89 / 5.0** Desempeño promedio • **74.1%** Cumplimiento OKR • **84.6%** Clima Laboral.
-  - **31,159** registros de nómina • **4,403** evaluaciones K-Means • **3,165** eventos de historial • **2,636** incidencias laborales • **19,206** ponches biométricos 2026.
+### 🚨 1.1 El Problema de Negocio
+Las áreas de Gestión Humana y Dirección Financiera suelen enfrentar cinco puntos ciegos críticos cuando operan con hojas aisladas:
+1. **Fuga silenciosa de talento clave:** colaboradores de alto desempeño subpagados respecto a la banda de mercado o con `>24 meses` sin ascenso que renuncian sin alertas tempranas.
+2. **Nómina y horas extra sin trazabilidad:** desviaciones presupuestarias ocultas entre salario base, beneficios y horas extra por sucursal/departamento.
+3. **Ausentismo y ponches distorsionados:** métricas de asistencia infladas o inexactas al no descontar feriados oficiales de República Dominicana (**Ley 139-97**).
+4. **Riesgo legal y cumplimiento (MT):** incidencias laborales y disciplinarias dispersas sin foco claro de reincidencia ni costo asociado.
+5. **Baja adopción ejecutiva y riesgo de privacidad:** reportes sin seguridad por rol (exponiendo salarios sensibles) y gráficos estáticos sin contexto individual del colaborador.
+
+### 💡 1.2 ¿Por Qué Esta Solución? (Enfoque Data Analyst & Data Scientist)
+Se construyó una **arquitectura Enterprise reproducible (`PBIP` / `PBIR` / `TMDL`)** que combina ingeniería de datos, clustering de talento y storytelling ejecutivo:
+- **Ingeniería de Datos & Calidad (0 Incongruencias):** Data Warehouse en **SQL Server ACID** (`DW_Talento_RRHH`) sincronizado 1:1 con Excel (`5 Dimensiones + 5 Hechos`), calendario con feriados oficiales RD en Power Query (M) y auditoría automatizada en Python.
+- **Analítica Avanzada & Clustering K-Means (132 Medidas DAX):** segmentación de talento en **4 cuadrantes K-Means** + matriz **9-Box**, cálculo de `[Riesgo Critico Subpagados]`, `[ROI Retencion Estimado]`, brecha salarial vs. mercado, equidad de género y cumplimiento OKR.
+- **Gobernanza y Experiencia Ejecutiva:** **4 Roles RLS dinámicos** (`USERPRINCIPALNAME()`), **10 páginas 16:9 sin scroll** (Portada + 8 módulos + Autor) y **21 Tooltips Panorámicos HTML/SVG** (`760×560`, `940×660`, `980×680`) con fotos HD, gauges y `TOPN` dinámico.
+
+### 🔍 1.3 Qué Descubrimos (Hallazgos Clave del Dataset Auditado)
+- **Radiografía de Fuerza Laboral:** **2,000** colaboradores históricos (**1,456** vigentes: **1,196** activos + **260** en vacaciones/licencias; **544** bajas), logrando **72.8% de retención global** frente a **27.2% de rotación acumulada**.
+- **Desempeño, OKR y Clima:** desempeño promedio de **3.89 / 5.0**, cumplimiento de objetivos **OKR de 74.1%** y **84.6% en clima laboral**, permitiendo aislar con K-Means el grupo exacto de alto potencial en riesgo de fuga.
+- **Asistencia Real (Ley 139-97):** al depurar los **19,206 ponches biométricos 2026** con feriados oficiales RD, la asistencia real se ubica en **98.2%**, identificando con precisión los turnos y sucursales que concentran tardanzas y horas extra.
+- **Cobertura Transaccional Completa:** **31,159** registros de nómina, **4,403** evaluaciones K-Means, **3,165** eventos de historial y **2,636** incidencias laborales unificados bajo un solo modelo.
+
+### 🏆 1.4 Qué Logramos (Impacto y Entregables)
+- **Fuente Única de Verdad:** eliminación total de reconciliaciones manuales entre Nómina, Evaluaciones, Ponches y Legal.
+- **Intervención Proactiva de Retención:** priorización cuantificada en `RD$` de ajustes salariales y planes de carrera antes de perder talento estratégico.
+- **Seguridad Corporativa Lista para Producción:** aislamiento estricto de salarios por sucursal, departamento o autoservicio mediante 4 roles RLS + pipeline CI/CD en GitHub Actions.
+- **Documentación Ejecutiva Completa:** libro técnico en GitHub + informe ejecutivo de **40 Preguntas de Negocio BI** en Word y PDF.
 
 ---
 
