@@ -2009,15 +2009,6 @@ table _Medidas_DAX
 		displayFolder: 05. Tarjetas HTML Content
 		lineageTag: c72b913a-d211-4ecb-b4a5-f35afeca841f
 
-	column Dummy
-		dataType: string
-		isHidden
-		lineageTag: d2803bfc-27b3-4fdb-b0a1-673f266569b0
-		summarizeBy: none
-		sourceColumn: Dummy
-
-		annotation SummarizationSetBy = Automatic
-
 	measure HTML_Header_Conclusiones =
 			"<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;font-family:Segoe UI,sans-serif;background:linear-gradient(90deg,#0F172A 0%,#1E3A8A 55%,#0F766E 100%);color:#FFFFFF;padding:8px 20px;display:flex;justify-content:space-between;align-items:center;border-radius:10px;border-bottom:3px solid #14B8A6;'>"
 			& "<div><div style='font-size:17px;font-weight:900;letter-spacing:0.3px;'>📋 CONCLUSIONES EJECUTIVAS, HALLAZGOS Y PLAN DE ACCIÓN INMEDIATA</div>"
@@ -2090,6 +2081,15 @@ table _Medidas_DAX
 			& "</tbody></table></div>"
 		displayFolder: 10. Conclusiones y Plan de Acción
 		lineageTag: d8ffdd5e-4370-4141-bca6-5b754914eda5
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: d2803bfc-27b3-4fdb-b0a1-673f266569b0
+		summarizeBy: none
+		sourceColumn: Dummy
+
+		annotation SummarizationSetBy = Automatic
 
 	partition _Medidas_DAX = m
 		mode: import
