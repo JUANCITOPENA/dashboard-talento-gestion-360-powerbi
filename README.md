@@ -771,6 +771,22 @@ RETURN
 
 ---
 
+### 📋 Nueva Página — Conclusiones Ejecutivas, Hallazgos y Plan de Acción Inmediata (`pag_conclusiones`)
+
+<div align="center">
+  <img src="assets/Screenshot_Conclusiones_RRHH.png" alt="Página de Conclusiones Ejecutivas y Plan de Acción Inmediata RRHH 360" width="95%" style="border-radius: 12px;" />
+</div>
+
+- **Ubicación:** Insertada justo antes de `👨‍💻 Autor` (`pages.json`, manteniendo `pag_portada` como página por defecto).
+- **Qué tiene:**
+  - **Encabezado Ejecutivo (`HTML_Header_Conclusiones`)** con headcount activo en vivo y marco legal RD (`RD$ • Ley 139-97`).
+  - **Panel Lateral de 6 KPIs Verticales (`HTML_Conclusiones_KPIs_Laterales`)** con semáforos condicionales: Headcount Activo / Alto Potencial, Retención vs. Rotación, Riesgo de Fuga y Subpagados Críticos, Desempeño & OKR, Masa Salarial Mensual / Horas Extra y Asistencia Real.
+  - **4 Tarjetas Storytelling de Hallazgos Críticos (`HTML_Conclusiones_Storytelling`)**: `🚨 URGENTE` Fuga de talento subpagado (K-Means), `⚠️ ATENCIÓN` Presión en horas extra y nómina, `✅ FORTALEZA` Base sólida de clima y OKR, y `⚖️ CONTROL` Asistencia real y cumplimiento MT.
+  - **Matriz de Decisiones Inmediatas P0 / P1 / P2 (`HTML_Conclusiones_Plan_Accion`)** con métricas reales en vivo, formatos condicionales por severidad y plazos (`7 días`, `10 días`, `15 días`, `30 días`).
+- **Decisiones inmediatas que habilita:** aprobar ajustes salariales focalizados en talento subpagado en riesgo, rebalancear turnos para contener horas extra, activar entrevistas de permanencia y auditar tardanzas/incidencias bajo Ley 139-97.
+
+---
+
 ## 🔍 8. Manual Individual de los 21 Tooltips HTML/SVG
 
 > **Cómo conectar cualquier tooltip en Power BI Desktop:** Selecciona el gráfico nativo → Panel **Formato** → **General** → **Información sobre herramientas (Tooltips)** → Activar → **Tipo:** `Página de informe` → **Página:** seleccionar `tt_XX_...`.

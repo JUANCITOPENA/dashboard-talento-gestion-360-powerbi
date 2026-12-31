@@ -2018,6 +2018,79 @@ table _Medidas_DAX
 
 		annotation SummarizationSetBy = Automatic
 
+	measure HTML_Header_Conclusiones =
+			RETURN "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;font-family:Segoe UI,sans-serif;background:linear-gradient(90deg,#0F172A 0%,#1E3A8A 55%,#0F766E 100%);color:#FFFFFF;padding:8px 20px;display:flex;justify-content:space-between;align-items:center;border-radius:10px;border-bottom:3px solid #14B8A6;'>"
+			& "<div><div style='font-size:17px;font-weight:900;letter-spacing:0.3px;'>📋 CONCLUSIONES EJECUTIVAS, HALLAZGOS Y PLAN DE ACCIÓN INMEDIATA</div>"
+			& "<div style='font-size:11px;color:#CCFBF1;margin-top:2px;'>People Analytics 360° • Storytelling basado en datos reales (2020–2026) • Decisiones P0 / P1 / P2</div></div>"
+			& "<div style='background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.28);padding:5px 12px;border-radius:99px;font-size:11px;font-weight:800;'>👥 " & FORMAT(COALESCE([Empleados Activos], 0), "#,##0") & " Activos &nbsp;|&nbsp; 🇩🇴 RD$ • Ley 139-97</div></div>"
+		displayFolder: 10. Conclusiones y Plan de Acción
+		lineageTag: 030f5ac3-439c-4a02-bd25-47bd7fbcb5aa
+
+	measure HTML_Conclusiones_KPIs_Laterales =
+			VAR _Act = FORMAT(COALESCE([Empleados Activos], 0), "#,##0")
+			VAR _Ret = COALESCE([Tasa Retencion %], 0)
+			VAR _Rot = COALESCE([Indice Rotacion %], 0)
+			VAR _RetCol = IF(_Ret >= 0.75, "#059669", IF(_Ret >= 0.70, "#D97706", "#DC2626"))
+			VAR _Asist = COALESCE([Puntualidad Asistencia %], 0)
+			VAR _AsistCol = IF(_Asist >= 0.96, "#059669", IF(_Asist >= 0.92, "#D97706", "#DC2626"))
+			VAR _Des = COALESCE([Desempeno Promedio], 0)
+			VAR _OKR = COALESCE([Cumplimiento OKR %], 0)
+			VAR _Clima = COALESCE([Indice Clima Laboral %], 0)
+			VAR _Fuga = COALESCE([Empleados Riesgo Fuga], 0)
+			VAR _Subp = COALESCE([Riesgo Critico Subpagados], 0)
+			VAR _Masa = [Masa Salarial RD$]
+			VAR _HE = [Costo Horas Extras RD$]
+			RETURN "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;font-family:Segoe UI,sans-serif;background:#F8FAFC;padding:8px;border-radius:12px;border:1px solid #CBD5E1;display:flex;flex-direction:column;justify-content:space-between;gap:6px;overflow:hidden;'>"
+			& "<div style='font-size:11px;font-weight:900;color:#0F172A;padding:2px 4px;border-bottom:2px solid #0D9488;'>🎯 PULSO EJECUTIVO RRHH 360°</div>"
+			& "<div style='background:#FFFFFF;border-left:4px solid #1E3A8A;border-radius:8px;padding:7px 10px;box-shadow:0 1px 4px rgba(15,23,42,0.06);'><div style='font-size:9.5px;font-weight:800;color:#64748B;'>👥 HEADCOUNT ACTIVO</div><div style='font-size:19px;font-weight:900;color:#1E3A8A;'>" & _Act & "</div><div style='font-size:10px;color:#475569;'>Alto Potencial: <b>" & FORMAT(COALESCE([Talento Alto Potencial], 0), "#,##0") & "</b></div></div>"
+			& "<div style='background:#FFFFFF;border-left:4px solid " & _RetCol & ";border-radius:8px;padding:7px 10px;box-shadow:0 1px 4px rgba(15,23,42,0.06);'><div style='font-size:9.5px;font-weight:800;color:#64748B;'>🔄 RETENCIÓN / ROTACIÓN</div><div style='font-size:19px;font-weight:900;color:" & _RetCol & ";'>" & FORMAT(_Ret, "0.0%") & " <span style='font-size:12px;color:#DC2626;'>/ " & FORMAT(_Rot, "0.0%") & "</span></div><div style='font-size:10px;color:#475569;'>Clima Laboral: <b>" & FORMAT(_Clima, "0.0%") & "</b></div></div>"
+			& "<div style='background:#FFFFFF;border-left:4px solid #DC2626;border-radius:8px;padding:7px 10px;box-shadow:0 1px 4px rgba(15,23,42,0.06);'><div style='font-size:9.5px;font-weight:800;color:#64748B;'>🚨 RIESGO FUGA / SUBPAGADOS</div><div style='font-size:19px;font-weight:900;color:#DC2626;'>" & FORMAT(_Fuga, "#,##0") & " <span style='font-size:12px;color:#B45309;'>(" & FORMAT(_Subp, "#,##0") & " críticos)</span></div><div style='font-size:10px;color:#475569;'>Inversión Ret.: <b>" & [Inversion Retencion RD$] & "</b></div></div>"
+			& "<div style='background:#FFFFFF;border-left:4px solid #7C3AED;border-radius:8px;padding:7px 10px;box-shadow:0 1px 4px rgba(15,23,42,0.06);'><div style='font-size:9.5px;font-weight:800;color:#64748B;'>🎯 DESEMPEÑO &amp; OKR</div><div style='font-size:19px;font-weight:900;color:#7C3AED;'>" & FORMAT(_Des, "0.00") & " / 5.0</div><div style='font-size:10px;color:#475569;'>Cumplimiento OKR: <b>" & FORMAT(_OKR, "0.0%") & "</b></div></div>"
+			& "<div style='background:#FFFFFF;border-left:4px solid #0D9488;border-radius:8px;padding:7px 10px;box-shadow:0 1px 4px rgba(15,23,42,0.06);'><div style='font-size:9.5px;font-weight:800;color:#64748B;'>💰 MASA SALARIAL MENSUAL</div><div style='font-size:17px;font-weight:900;color:#0F766E;'>" & _Masa & "</div><div style='font-size:10px;color:#475569;'>Horas Extra: <b style='color:#D97706;'>" & _HE & "</b></div></div>"
+			& "<div style='background:#FFFFFF;border-left:4px solid " & _AsistCol & ";border-radius:8px;padding:7px 10px;box-shadow:0 1px 4px rgba(15,23,42,0.06);'><div style='font-size:9.5px;font-weight:800;color:#64748B;'>🕒 ASISTENCIA REAL (LEY 139-97)</div><div style='font-size:19px;font-weight:900;color:" & _AsistCol & ";'>" & FORMAT(_Asist, "0.0%") & "</div><div style='font-size:10px;color:#475569;'>Meses sin ascenso: <b>" & FORMAT(COALESCE([Meses Sin Ascenso Promedio], 0), "0.0") & "m</b></div></div>"
+			& "</div>"
+		displayFolder: 10. Conclusiones y Plan de Acción
+		lineageTag: 0aba9e87-49ce-4a7a-a7ee-7833ffcda3ea
+
+	measure HTML_Conclusiones_Storytelling =
+			VAR _Fuga = FORMAT(COALESCE([Empleados Riesgo Fuga], 0), "#,##0")
+			VAR _Subp = FORMAT(COALESCE([Riesgo Critico Subpagados], 0), "#,##0")
+			VAR _InvRet = [Inversion Retencion RD$]
+			VAR _HE = [Costo Horas Extras RD$]
+			VAR _OKR = FORMAT(COALESCE([Cumplimiento OKR %], 0), "0.0%")
+			VAR _Clima = FORMAT(COALESCE([Indice Clima Laboral %], 0), "0.0%")
+			VAR _Asist = FORMAT(COALESCE([Puntualidad Asistencia %], 0), "0.0%")
+			RETURN "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;font-family:Segoe UI,sans-serif;background:#FFFFFF;padding:10px 12px;border-radius:12px;border:1px solid #CBD5E1;display:flex;flex-direction:column;gap:7px;overflow:hidden;'>"
+			& "<div style='font-size:12px;font-weight:900;color:#0F172A;border-bottom:2px solid #1E3A8A;padding-bottom:3px;'>🔍 STORYTELLING EJECUTIVO: 4 HALLAZGOS CRÍTICOS DE PEOPLE ANALYTICS</div>"
+			& "<div style='display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;'>"
+			& "<div style='background:linear-gradient(135deg,#FEF2F2 0%,#FFFFFF 100%);border:1px solid #FECACA;border-left:5px solid #DC2626;border-radius:9px;padding:8px 10px;'><div style='display:flex;justify-content:space-between;align-items:center;'><span style='font-size:11px;font-weight:900;color:#991B1B;'>🛡️ 1. FUGA DE TALENTO SUBPAGADO (K-MEANS)</span><span style='background:#FEE2E2;color:#991B1B;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:99px;'>🚨 URGENTE</span></div><div style='font-size:11px;color:#334155;margin-top:4px;line-height:1.35;'>Se identificaron <b style='color:#DC2626;'>" & _Fuga & " colaboradores en riesgo de fuga</b> (<b>" & _Subp & " subpagados críticos</b>). Ejecutar ajuste focalizado de <b>" & _InvRet & "</b> evita costos de reemplazo hasta 3x mayores.</div></div>"
+			& "<div style='background:linear-gradient(135deg,#FFFBEB 0%,#FFFFFF 100%);border:1px solid #FDE68A;border-left:5px solid #D97706;border-radius:9px;padding:8px 10px;'><div style='display:flex;justify-content:space-between;align-items:center;'><span style='font-size:11px;font-weight:900;color:#92400E;'>💰 2. PRESIÓN EN HORAS EXTRA &amp; NÓMINA</span><span style='background:#FEF3C7;color:#92400E;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:99px;'>⚠️ ATENCIÓN</span></div><div style='font-size:11px;color:#334155;margin-top:4px;line-height:1.35;'>El gasto en horas extra alcanza <b style='color:#B45309;'>" & _HE & "</b>. Rebalancear turnos en las sucursales con picos de sobrecarga permitirá reducir sobrecostos salariales sin afectar el servicio.</div></div>"
+			& "<div style='background:linear-gradient(135deg,#ECFDF5 0%,#FFFFFF 100%);border:1px solid #A7F3D0;border-left:5px solid #059669;border-radius:9px;padding:8px 10px;'><div style='display:flex;justify-content:space-between;align-items:center;'><span style='font-size:11px;font-weight:900;color:#065F46;'>🎯 3. BASE SÓLIDA DE CLIMA Y OKR</span><span style='background:#DCFCE7;color:#065F46;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:99px;'>✅ FORTALEZA</span></div><div style='font-size:11px;color:#334155;margin-top:4px;line-height:1.35;'>El clima laboral se mantiene alto (<b style='color:#059669;'>" & _Clima & "</b>) con un cumplimiento OKR de <b>" & _OKR & "</b>. Es el momento óptimo para activar planes de carrera y ascensos en el cuadrante Alto Potencial.</div></div>"
+			& "<div style='background:linear-gradient(135deg,#EFF6FF 0%,#FFFFFF 100%);border:1px solid #BFDBFE;border-left:5px solid #2563EB;border-radius:9px;padding:8px 10px;'><div style='display:flex;justify-content:space-between;align-items:center;'><span style='font-size:11px;font-weight:900;color:#1E40AF;'>🕒 4. ASISTENCIA REAL &amp; CUMPLIMIENTO MT</span><span style='background:#DBEAFE;color:#1E40AF;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:99px;'>⚖️ CONTROL</span></div><div style='font-size:11px;color:#334155;margin-top:4px;line-height:1.35;'>La asistencia depurada con feriados RD (Ley 139-97) es de <b style='color:#1D4ED8;'>" & _Asist & "</b>. Focalizar auditoría en turnos con tardanzas recurrentes e incidencias disciplinarias protege el cumplimiento ante el MT.</div></div>"
+			& "</div></div>"
+		displayFolder: 10. Conclusiones y Plan de Acción
+		lineageTag: 95770a52-ca59-4d3a-8a0c-0147614608a2
+
+	measure HTML_Conclusiones_Plan_Accion =
+			VAR _Subp = FORMAT(COALESCE([Riesgo Critico Subpagados], 0), "#,##0") & " colab."
+			VAR _InvRet = [Inversion Retencion RD$]
+			VAR _HE = [Costo Horas Extras RD$]
+			VAR _Rot = FORMAT(COALESCE([Indice Rotacion %], 0), "0.0%")
+			VAR _Asist = FORMAT(COALESCE([Puntualidad Asistencia %], 0), "0.0%")
+			RETURN "<div style='position:fixed;inset:0;width:100%;height:100%;box-sizing:border-box;font-family:Segoe UI,sans-serif;background:#FFFFFF;padding:10px 12px;border-radius:12px;border:1px solid #CBD5E1;display:flex;flex-direction:column;gap:5px;overflow:hidden;'>"
+			& "<div style='display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0D9488;padding-bottom:3px;'><span style='font-size:12px;font-weight:900;color:#0F172A;'>⚡ MATRIZ DE DECISIONES Y PLAN DE ACCIÓN INMEDIATA (P0 / P1 / P2)</span><span style='font-size:10.5px;font-weight:700;color:#0F766E;'>🎯 Enfoque: Retención de Talento + Eficiencia Nómina + Cumplimiento MT</span></div>"
+			& "<table style='width:100%;border-collapse:collapse;font-size:11px;flex:1;'>"
+			& "<thead><tr style='background:#0F172A;color:#FFFFFF;font-size:10px;text-transform:uppercase;'><th style='padding:6px 7px;text-align:center;width:64px;'>Prioridad</th><th style='padding:6px 7px;text-align:left;width:155px;'>Frente / Área</th><th style='padding:6px 7px;text-align:right;width:115px;'>Métrica Real</th><th style='padding:6px 7px;text-align:left;'>Decisión y Acción Inmediata</th><th style='padding:6px 7px;text-align:center;width:82px;'>Plazo</th></tr></thead>"
+			& "<tbody>"
+			& "<tr style='border-bottom:1px solid #E2E8F0;background:#FEF2F2;'><td style='padding:6px 7px;text-align:center;'><span style='background:#DC2626;color:#FFFFFF;font-weight:900;font-size:9.5px;padding:2px 8px;border-radius:99px;'>🚨 P0</span></td><td style='padding:6px 7px;font-weight:800;color:#991B1B;'>🛡️ Retención K-Means</td><td style='padding:6px 7px;text-align:right;font-weight:900;color:#DC2626;'>" & _Subp & "</td><td style='padding:6px 7px;color:#0F172A;'>Aprobar <b>ajuste salarial focalizado</b> (" & _InvRet & ") para talento clave subpagado en riesgo de fuga.</td><td style='padding:6px 7px;text-align:center;font-weight:900;color:#DC2626;'>⏱️ 7 días</td></tr>"
+			& "<tr style='border-bottom:1px solid #E2E8F0;background:#FFF7ED;'><td style='padding:6px 7px;text-align:center;'><span style='background:#EA580C;color:#FFFFFF;font-weight:900;font-size:9.5px;padding:2px 8px;border-radius:99px;'>🔥 P0</span></td><td style='padding:6px 7px;font-weight:800;color:#9A3412;'>💰 Control Horas Extra</td><td style='padding:6px 7px;text-align:right;font-weight:900;color:#EA580C;'>" & _HE & "</td><td style='padding:6px 7px;color:#0F172A;'>Redistribuir <b>turnos y guardias</b> en sucursales con picos recurrentes para reducir sobrecosto de nómina.</td><td style='padding:6px 7px;text-align:center;font-weight:900;color:#EA580C;'>⏱️ 10 días</td></tr>"
+			& "<tr style='border-bottom:1px solid #E2E8F0;background:#FFFBEB;'><td style='padding:6px 7px;text-align:center;'><span style='background:#D97706;color:#FFFFFF;font-weight:900;font-size:9.5px;padding:2px 8px;border-radius:99px;'>⚠️ P1</span></td><td style='padding:6px 7px;font-weight:800;color:#92400E;'>🔄 Plan Anti-Rotación</td><td style='padding:6px 7px;text-align:right;font-weight:900;color:#B45309;'>" & _Rot & "</td><td style='padding:6px 7px;color:#0F172A;'>Ejecutar <b>entrevistas de permanencia</b> y movilidad interna en departamentos con mayor tasa de bajas.</td><td style='padding:6px 7px;text-align:center;font-weight:800;color:#B45309;'>📅 15 días</td></tr>"
+			& "<tr style='border-bottom:1px solid #E2E8F0;background:#EFF6FF;'><td style='padding:6px 7px;text-align:center;'><span style='background:#2563EB;color:#FFFFFF;font-weight:900;font-size:9.5px;padding:2px 8px;border-radius:99px;'>⚖️ P1</span></td><td style='padding:6px 7px;font-weight:800;color:#1E40AF;'>🕒 Ponches &amp; MT</td><td style='padding:6px 7px;text-align:right;font-weight:900;color:#1D4ED8;'>" & _Asist & "</td><td style='padding:6px 7px;color:#0F172A;'>Auditar tardanzas reiteradas e incidencias disciplinarias bajo <b>Ley 139-97</b> y código laboral RD.</td><td style='padding:6px 7px;text-align:center;font-weight:800;color:#1D4ED8;'>📅 15 días</td></tr>"
+			& "<tr style='background:#F0FDF4;'><td style='padding:6px 7px;text-align:center;'><span style='background:#059669;color:#FFFFFF;font-weight:900;font-size:9.5px;padding:2px 8px;border-radius:99px;'>🎯 P2</span></td><td style='padding:6px 7px;font-weight:800;color:#065F46;'>🌟 Carrera 9-Box</td><td style='padding:6px 7px;text-align:right;font-weight:900;color:#047857;'>3.89 / 5.0</td><td style='padding:6px 7px;color:#0F172A;'>Activar <b>rutas de ascenso y mentoría</b> para colaboradores High-Potential con &gt;24m sin promoción.</td><td style='padding:6px 7px;text-align:center;font-weight:800;color:#047857;'>📅 30 días</td></tr>"
+			& "</tbody></table></div>"
+		displayFolder: 10. Conclusiones y Plan de Acción
+		lineageTag: d8ffdd5e-4370-4141-bca6-5b754914eda5
+
 	partition _Medidas_DAX = m
 		mode: import
 		source =
