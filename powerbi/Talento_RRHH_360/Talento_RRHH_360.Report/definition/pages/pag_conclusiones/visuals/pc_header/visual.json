@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "pc_header",
   "position": {
-    "x": 12,
+    "x": 180,
     "y": 10,
     "z": 10,
-    "width": 1256,
+    "width": 1088,
     "height": 62,
     "tabOrder": 10
   },

@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "pc_plan_accion",
   "position": {
-    "x": 312,
+    "x": 458,
     "y": 392,
     "z": 40,
-    "width": 956,
+    "width": 810,
     "height": 316,
     "tabOrder": 40
   },
